@@ -1,33 +1,42 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    name="description"
+    content="Caramel & Daydreams — coffee, conversations and thoda sa sukoon."
+  />
+  <meta name="theme-color" content="#FAF6F0" />
   <title>Caramel & Daydreams</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
-
   <style>
+    /* =========================================================
+       CARAMEL & DAYDREAMS
+       Single-file café website — HTML + CSS + Vanilla JS
+       ========================================================= */
+
     :root {
-      --ivory: #f7f2e9;
-      --paper: #fffaf2;
-      --chai: #e8d8c1;
-      --caramel: #b66b3d;
-      --terracotta: #a8573b;
-      --saffron: #d99b4e;
-      --espresso: #2d1c17;
-      --brown: #5b382b;
-      --muted: #806d63;
-      --line: rgba(45,28,23,.14);
+      --ivory: #faf6f0;
+      --chai: #efe6d8;
+      --saffron: #d48c46;
+      --espresso: #2c1e16;
+      --terracotta: #a85f45;
+      --brass: #9a7a45;
+      --paper: #fffdf9;
+      --muted: #786a60;
+      --line: rgba(44, 30, 22, 0.14);
+
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", Helvetica, Arial, sans-serif;
+
+      --page-x: clamp(20px, 6vw, 88px);
+      --section-y: clamp(78px, 11vw, 150px);
     }
 
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
 
     html {
@@ -35,18 +44,32 @@
     }
 
     body {
-      font-family: "DM Sans", sans-serif;
+      margin: 0;
+      min-height: 100vh;
       color: var(--espresso);
+      font-family: var(--sans);
       background: var(--ivory);
+      line-height: 1.5;
       overflow-x: hidden;
+      transition: background-color 0.25s linear;
     }
 
-    button, input, textarea {
+    body.drawer-open {
+      overflow: hidden;
+    }
+
+    button,
+    input {
       font: inherit;
     }
 
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
     button {
-      cursor: pointer;
+      color: inherit;
     }
 
     a {
@@ -54,883 +77,1292 @@
       text-decoration: none;
     }
 
-    /* LOADER */
+    img,
+    svg {
+      display: block;
+      max-width: 100%;
+    }
 
-    #loader {
+    ::selection {
+      background: var(--saffron);
+      color: var(--espresso);
+    }
+
+    /* =========================================================
+       ACCESSIBILITY
+       ========================================================= */
+
+    .skip-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 10000;
+      padding: 10px 14px;
+      background: var(--espresso);
+      color: var(--ivory);
+      transform: translateY(-150%);
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--saffron);
+      outline-offset: 4px;
+    }
+
+    /* =========================================================
+       LOADER
+       ========================================================= */
+
+    .loader {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #f5eee4;
       display: grid;
       place-items: center;
-      transition: opacity .9s ease, visibility .9s ease;
+      background: var(--ivory);
+      transition:
+        opacity 0.7s ease,
+        visibility 0.7s ease;
     }
 
-    #loader.hide {
+    .loader.is-hidden {
       opacity: 0;
       visibility: hidden;
+      pointer-events: none;
     }
 
     .loader-inner {
+      width: min(300px, 78vw);
       text-align: center;
     }
 
-    .cup {
-      position: relative;
-      width: 92px;
-      height: 58px;
-      border: 2px solid var(--espresso);
-      border-top: none;
-      border-radius: 0 0 42px 42px;
-      margin: 40px auto 25px;
-      overflow: hidden;
+    .loader-cup {
+      width: 130px;
+      margin: 0 auto 30px;
     }
 
-    .cup::after {
-      content: "";
-      position: absolute;
-      width: 29px;
-      height: 29px;
-      right: -23px;
-      top: 8px;
-      border: 2px solid var(--espresso);
-      border-left: 0;
-      border-radius: 0 50% 50% 0;
+    .cup-outline {
+      fill: none;
+      stroke: var(--espresso);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
-    .coffee-fill {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 0;
-      background: #6c3f2a;
-      animation: fillCoffee 2.4s ease forwards;
+    .coffee-liquid {
+      transform-origin: center bottom;
+      transform: scaleY(0);
+      animation: fillCup 2.2s cubic-bezier(0.22, 0.8, 0.3, 1) forwards;
     }
 
-    .pour {
-      position: absolute;
-      width: 5px;
-      height: 90px;
-      background: #6c3f2a;
-      left: 50%;
-      top: -72px;
-      border-radius: 5px;
-      animation: pour 2.4s ease forwards;
+    .pour-stream {
+      transform-origin: top;
+      animation: pourCoffee 2.15s ease forwards;
     }
 
-    .steam {
-      position: absolute;
-      top: -38px;
-      width: 2px;
-      height: 32px;
-      background: rgba(91,56,43,.45);
-      border-radius: 100%;
-      opacity: 0;
-      animation: steam 1.8s 1.7s infinite ease-in-out;
-    }
-
-    .steam.s1 { left: 32%; }
-    .steam.s2 { left: 50%; animation-delay: 2s; }
-    .steam.s3 { left: 67%; animation-delay: 2.2s; }
-
-    @keyframes fillCoffee {
-      0%, 25% { height: 0; }
-      100% { height: 42px; }
-    }
-
-    @keyframes pour {
-      0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
-      15% { opacity: 1; transform: scaleY(1); }
-      80% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    @keyframes steam {
-      0% { opacity: 0; transform: translateY(8px) scaleX(1); }
-      50% { opacity: .6; transform: translateY(-7px) scaleX(2); }
-      100% { opacity: 0; transform: translateY(-20px) scaleX(.7); }
-    }
-
-    .loader-title {
-      font-family: "Playfair Display", serif;
-      font-size: clamp(30px, 5vw, 46px);
+    .loader-brand {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(25px, 5vw, 38px);
       font-style: italic;
-      font-weight: 500;
+      font-weight: 400;
+      letter-spacing: -0.03em;
       opacity: 0;
-      animation: appear 1s 1.6s forwards;
+      animation: loaderText 0.8s 1.25s ease forwards;
     }
 
-    .loader-note {
+    .loader-small {
       margin-top: 8px;
       color: var(--muted);
-      letter-spacing: .18em;
+      font-size: 9px;
+      letter-spacing: 0.25em;
       text-transform: uppercase;
-      font-size: 10px;
       opacity: 0;
-      animation: appear 1s 2s forwards;
+      animation: loaderText 0.8s 1.5s ease forwards;
     }
 
-    @keyframes appear {
-      to { opacity: 1; }
+    @keyframes fillCup {
+      0%,
+      20% {
+        transform: scaleY(0);
+      }
+
+      100% {
+        transform: scaleY(1);
+      }
     }
 
-    /* NAV */
+    @keyframes pourCoffee {
+      0% {
+        opacity: 0;
+        transform: scaleY(0);
+      }
 
-    nav {
+      12% {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+
+      80% {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+
+      100% {
+        opacity: 0;
+        transform: scaleY(0.2);
+      }
+    }
+
+    @keyframes loaderText {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* =========================================================
+       NAVIGATION
+       ========================================================= */
+
+    .nav {
       position: fixed;
-      z-index: 1000;
-      top: 0;
-      width: 100%;
-      padding: 17px 6%;
-      display: flex;
-      justify-content: space-between;
+      inset: 0 0 auto;
+      z-index: 500;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      background: rgba(247,242,233,.84);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid rgba(45,28,23,.08);
+      min-height: 70px;
+      padding: 0 var(--page-x);
+      border-bottom: 1px solid transparent;
+      transition:
+        background 0.3s ease,
+        border-color 0.3s ease;
     }
 
-    .logo {
-      font-family: "Playfair Display", serif;
-      font-size: 20px;
+    .nav.scrolled {
+      background: rgba(250, 246, 240, 0.88);
+      border-color: var(--line);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      justify-self: start;
+      font-family: var(--serif);
+      font-size: 19px;
       font-style: italic;
-      font-weight: 600;
+      letter-spacing: -0.02em;
     }
 
     .nav-links {
       display: flex;
-      gap: 30px;
       align-items: center;
-      font-size: 13px;
+      gap: 28px;
+      font-size: 12px;
     }
 
-    .nav-links a {
+    .nav-link {
       position: relative;
+      padding: 8px 0;
     }
 
-    .nav-links a::after {
+    .nav-link::after {
       content: "";
       position: absolute;
-      height: 1px;
-      width: 0;
-      background: var(--espresso);
       left: 0;
-      bottom: -5px;
-      transition: .3s;
+      right: 100%;
+      bottom: 3px;
+      height: 1px;
+      background: currentColor;
+      transition: right 0.25s ease;
     }
 
-    .nav-links a:hover::after {
-      width: 100%;
+    .nav-link:hover::after {
+      right: 0;
     }
 
-    .cart-btn {
+    .order-button {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 39px;
+      padding: 0 15px;
       border: 1px solid var(--espresso);
-      border-radius: 100px;
+      border-radius: 999px;
       background: transparent;
-      padding: 9px 15px;
+      cursor: pointer;
+      transition:
+        background 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
     }
 
-    /* HERO */
+    .order-button:hover {
+      background: var(--espresso);
+      color: var(--ivory);
+      transform: translateY(-2px);
+    }
+
+    .cart-count {
+      display: grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--saffron);
+      color: var(--espresso);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       HERO
+       ========================================================= */
 
     .hero {
-      min-height: 100vh;
-      padding: 130px 7% 70px;
-      display: grid;
-      grid-template-columns: 1.05fr .95fr;
-      align-items: center;
-      gap: 7vw;
       position: relative;
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(330px, 0.88fr);
+      align-items: center;
+      gap: clamp(40px, 8vw, 130px);
+      padding: 130px var(--page-x) 80px;
       overflow: hidden;
-    }
-
-    .sun {
-      position: absolute;
-      width: 390px;
-      height: 390px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle, rgba(226,165,87,.55), rgba(226,165,87,.09) 62%, transparent 70%);
-      right: -70px;
-      top: 60px;
-      animation: sunrise 2.3s 3s both cubic-bezier(.2,.8,.2,1);
-    }
-
-    @keyframes sunrise {
-      from { transform: translateY(260px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
-    }
-
-    .eyebrow {
-      text-transform: uppercase;
-      letter-spacing: .25em;
-      font-size: 10px;
-      color: var(--terracotta);
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      font-family: "Playfair Display", serif;
-      font-weight: 500;
-      font-size: clamp(58px, 8vw, 112px);
-      line-height: .88;
-      letter-spacing: -.045em;
-    }
-
-    h1 em {
-      display: block;
-      font-weight: 400;
-    }
-
-    .tagline {
-      font-family: "Playfair Display", serif;
-      font-size: clamp(20px, 2vw, 29px);
-      font-style: italic;
-      margin: 27px 0 16px;
     }
 
     .hero-copy {
-      max-width: 510px;
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+    }
+
+    .eyebrow {
+      margin-bottom: 22px;
+      color: var(--terracotta);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0;
+      max-width: 800px;
+      font-family: var(--serif);
+      font-size: clamp(61px, 9vw, 142px);
+      font-weight: 400;
+      letter-spacing: -0.065em;
+      line-height: 0.81;
+    }
+
+    .hero h1 em {
+      display: block;
+      margin-left: clamp(15px, 4vw, 70px);
+      font-weight: 400;
+    }
+
+    .hero-tagline {
+      margin: 34px 0 17px;
+      font-family: var(--serif);
+      font-size: clamp(21px, 2.2vw, 31px);
+      font-style: italic;
+    }
+
+    .hero-description {
+      max-width: 520px;
+      margin: 0;
       color: var(--muted);
-      line-height: 1.8;
       font-size: 14px;
+      line-height: 1.85;
     }
 
-    .hero-buttons {
+    .hero-actions {
       display: flex;
-      gap: 12px;
-      margin-top: 31px;
       flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
     }
 
-    .primary, .secondary {
-      padding: 13px 22px;
-      border-radius: 100px;
-      transition: transform .25s, background .25s;
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 46px;
+      padding: 0 21px;
+      border: 1px solid var(--espresso);
+      border-radius: 999px;
+      font-size: 12px;
+      transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        color 0.25s ease;
     }
 
-    .primary {
-      color: white;
+    .button-dark {
       background: var(--espresso);
-      border: 1px solid var(--espresso);
+      color: var(--ivory);
     }
 
-    .secondary {
+    .button-light {
       background: transparent;
-      color: var(--espresso);
-      border: 1px solid var(--espresso);
     }
 
-    .primary:hover, .secondary:hover {
+    .button:hover {
       transform: translateY(-3px);
     }
 
-    .secondary:hover {
+    .button-light:hover {
       background: var(--chai);
     }
 
-    .hero-art {
+    /* Architectural café arch */
+
+    .hero-visual {
       position: relative;
-      height: 610px;
-      border-radius: 220px 220px 18px 18px;
+      width: 100%;
+      max-width: 520px;
+      height: min(72vh, 700px);
+      min-height: 520px;
+      justify-self: end;
       overflow: hidden;
+      border: 1px solid rgba(44, 30, 22, 0.16);
+      border-radius: 250px 250px 18px 18px;
       background:
-        linear-gradient(to bottom, #e6c9a5 0%, #b9794c 48%, #4b2b21 100%);
-      box-shadow: 0 35px 80px rgba(71,40,27,.18);
+        linear-gradient(
+          to bottom,
+          #eadbc5 0%,
+          #d5a471 47%,
+          #85543a 75%,
+          #4b3025 100%
+        );
+      box-shadow: 0 40px 90px rgba(65, 39, 25, 0.13);
     }
 
-    .window-sun {
-      width: 170px;
-      height: 170px;
-      background: #f5c980;
-      border-radius: 50%;
+    .hero-sun {
       position: absolute;
+      top: 12%;
       left: 50%;
-      top: 85px;
+      width: clamp(125px, 15vw, 190px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #efbd73;
+      box-shadow: 0 0 80px rgba(245, 191, 113, 0.42);
       transform: translateX(-50%);
-      box-shadow: 0 0 60px rgba(255,208,127,.5);
     }
 
-    .table {
+    .arch-line {
       position: absolute;
-      width: 120%;
-      height: 145px;
+      inset: 6% 8% 0;
+      border: 1px solid rgba(250, 246, 240, 0.36);
+      border-bottom: 0;
+      border-radius: 220px 220px 0 0;
+    }
+
+    .hero-table {
+      position: absolute;
       left: -10%;
-      bottom: 0;
-      background: #6b4432;
-      transform: perspective(500px) rotateX(58deg);
+      right: -10%;
+      bottom: -35px;
+      height: 175px;
+      background: #55362a;
+      transform: perspective(450px) rotateX(55deg);
       transform-origin: bottom;
     }
 
-    .hero-mug {
+    .hero-cup {
       position: absolute;
-      width: 145px;
-      height: 120px;
       left: 50%;
-      bottom: 105px;
+      bottom: 108px;
+      width: 155px;
+      height: 120px;
+      border-radius: 12px 12px 65px 65px;
+      background: #f1e8dc;
       transform: translateX(-50%);
-      border-radius: 10px 10px 55px 55px;
-      background: #efe3d2;
-      box-shadow: inset 0 -10px 20px rgba(75,43,33,.12);
+      box-shadow: 0 18px 35px rgba(44, 30, 22, 0.18);
     }
 
-    .hero-mug::after {
+    .hero-cup::before {
       content: "";
       position: absolute;
-      width: 48px;
-      height: 50px;
-      border: 12px solid #efe3d2;
-      border-left: 0;
-      right: -45px;
+      top: -9px;
+      left: 11px;
+      width: 133px;
+      height: 30px;
+      border-radius: 50%;
+      background:
+        radial-gradient(
+          ellipse,
+          #f0ddc1 0 12%,
+          #b9794f 13% 20%,
+          #ecd6b8 21% 28%,
+          #986044 29% 100%
+        );
+    }
+
+    .hero-cup::after {
+      content: "";
+      position: absolute;
       top: 25px;
+      right: -45px;
+      width: 48px;
+      height: 52px;
+      border: 11px solid #f1e8dc;
+      border-left: 0;
       border-radius: 0 50% 50% 0;
     }
 
-    .latte {
-      position: absolute;
-      width: 121px;
-      height: 28px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #efe2cc 12%, #ba784b 14%, #e9d2b2 23%, #a96640 25%, #8c5137 65%);
-      left: 12px;
-      top: -7px;
-    }
-
-    .hero-steam {
+    .steam {
       position: absolute;
       left: 50%;
-      bottom: 230px;
-      width: 80px;
-      height: 150px;
+      bottom: 224px;
+      width: 90px;
+      height: 155px;
       transform: translateX(-50%);
-      opacity: .5;
     }
 
-    .hero-steam span {
-      display: block;
+    .steam-line {
       position: absolute;
-      width: 35px;
-      height: 110px;
-      border-left: 2px solid rgba(255,255,255,.7);
+      bottom: 0;
+      width: 32px;
+      height: 120px;
+      border-left: 1px solid rgba(255, 255, 255, 0.7);
       border-radius: 50%;
-      animation: drift 4s infinite ease-in-out;
+      animation: steamRise 4.4s ease-in-out infinite;
     }
 
-    .hero-steam span:nth-child(2) {
-      left: 32px;
-      animation-delay: 1s;
+    .steam-line:nth-child(1) {
+      left: 22px;
     }
 
-    @keyframes drift {
-      0% { transform: translateY(30px) rotate(4deg); opacity: 0; }
-      50% { opacity: .7; }
-      100% { transform: translateY(-35px) rotate(-10deg); opacity: 0; }
+    .steam-line:nth-child(2) {
+      left: 52px;
+      animation-delay: 1.3s;
+    }
+
+    @keyframes steamRise {
+      0% {
+        opacity: 0;
+        transform: translateY(30px) rotate(5deg) scaleX(0.7);
+      }
+
+      45% {
+        opacity: 0.7;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-35px) rotate(-8deg) scaleX(1.3);
+      }
     }
 
     .hindi-note {
       position: absolute;
-      right: 30px;
-      bottom: 30px;
-      color: rgba(255,255,255,.8);
-      font-family: "Playfair Display", serif;
+      right: 25px;
+      bottom: 22px;
+      z-index: 3;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: var(--serif);
+      font-size: 15px;
       font-style: italic;
-      font-size: 18px;
     }
 
-    /* GENERAL */
-
-    section {
-      padding: 105px 7%;
+    .scroll-note {
+      position: absolute;
+      left: var(--page-x);
+      bottom: 25px;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
     }
 
-    .section-head {
-      max-width: 650px;
-      margin-bottom: 55px;
+    /* =========================================================
+       SHARED SECTIONS
+       ========================================================= */
+
+    .section {
+      padding: var(--section-y) var(--page-x);
     }
 
-    .section-head h2 {
-      font-family: "Playfair Display", serif;
-      font-size: clamp(40px, 5vw, 69px);
-      font-weight: 500;
-      line-height: 1;
+    .section-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(260px, 0.55fr);
+      gap: 50px;
+      align-items: end;
+      margin-bottom: clamp(50px, 7vw, 90px);
     }
 
-    .section-head h2 em {
+    .section-number {
+      display: block;
+      margin-bottom: 17px;
+      color: var(--terracotta);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .section-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(42px, 6.5vw, 88px);
+      font-weight: 400;
+      letter-spacing: -0.05em;
+      line-height: 0.96;
+    }
+
+    .section-title em {
       font-weight: 400;
     }
 
-    .section-head p {
+    .section-intro {
+      max-width: 450px;
+      margin: 0;
       color: var(--muted);
-      line-height: 1.7;
-      margin-top: 18px;
+      font-size: 14px;
+      line-height: 1.85;
     }
 
-    /* MENU */
+    /* =========================================================
+       MENU
+       ========================================================= */
 
-    #menu {
-      background: var(--paper);
+    .menu-section {
+      border-top: 1px solid var(--line);
+    }
+
+    .menu-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 25px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--line);
     }
 
     .menu-tabs {
       display: flex;
-      gap: 9px;
       flex-wrap: wrap;
-      margin-bottom: 36px;
+      gap: 8px;
     }
 
-    .tab {
+    .menu-tab {
+      min-height: 38px;
+      padding: 0 15px;
       border: 1px solid var(--line);
+      border-radius: 999px;
       background: transparent;
-      padding: 9px 16px;
-      border-radius: 100px;
-      color: var(--espresso);
+      font-size: 11px;
+      cursor: pointer;
+      transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
     }
 
-    .tab.active {
+    .menu-tab:hover,
+    .menu-tab.active {
+      border-color: var(--espresso);
       background: var(--espresso);
-      color: white;
+      color: var(--ivory);
+    }
+
+    .menu-count {
+      color: var(--muted);
+      font-family: var(--serif);
+      font-size: 14px;
+      font-style: italic;
     }
 
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0 45px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(35px, 7vw, 110px);
     }
 
     .menu-item {
+      position: relative;
       display: grid;
-      grid-template-columns: 76px 1fr auto;
-      align-items: center;
-      gap: 18px;
-      padding: 24px 0;
+      grid-template-columns: 1fr auto;
+      gap: 22px;
+      min-height: 175px;
+      padding: 31px 0;
       border-bottom: 1px solid var(--line);
-      transition: transform .3s;
+      transition: padding 0.25s ease;
     }
 
     .menu-item:hover {
-      transform: translateX(5px);
+      padding-left: 8px;
     }
 
-    .food-art {
-      height: 76px;
-      width: 76px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      font-size: 31px;
-      background: var(--chai);
+    .menu-category {
+      margin-bottom: 8px;
+      color: var(--terracotta);
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
     }
 
-    .menu-item h3 {
-      font-family: "Playfair Display", serif;
-      font-size: 20px;
-      margin-bottom: 6px;
+    .menu-name {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(21px, 2vw, 27px);
+      font-weight: 400;
     }
 
-    .menu-item p {
-      font-family: "Playfair Display", serif;
-      font-style: italic;
+    .menu-description {
+      max-width: 450px;
+      margin: 8px 0 15px;
       color: var(--muted);
+      font-family: var(--serif);
       font-size: 13px;
-      line-height: 1.4;
+      font-style: italic;
+      line-height: 1.55;
     }
 
-    .price {
+    .menu-price {
+      padding-top: 20px;
+      font-size: 14px;
       font-weight: 600;
       white-space: nowrap;
     }
 
-    .add {
-      display: block;
-      margin-top: 8px;
-      border: none;
-      background: none;
-      color: var(--terracotta);
-      font-size: 12px;
-    }
-
-    /* CHARM BAR */
-
-    #charms {
-      background: #eee2d1;
+    .add-button {
       position: relative;
-      overflow: hidden;
-    }
-
-    .arch {
-      position: absolute;
-      width: 440px;
-      height: 620px;
-      border: 1px solid rgba(91,56,43,.16);
-      border-radius: 220px 220px 0 0;
-      right: -80px;
-      bottom: -160px;
-    }
-
-    .charm-layout {
-      display: grid;
-      grid-template-columns: .8fr 1.2fr;
-      align-items: center;
-      gap: 70px;
-    }
-
-    .charm-cup-wrap {
-      min-height: 420px;
-      display: grid;
-      place-items: center;
-      position: relative;
-    }
-
-    .charm-cup {
-      width: 210px;
-      height: 160px;
-      border-radius: 15px 15px 75px 75px;
-      background: #faf4e9;
-      position: relative;
-      box-shadow: 0 30px 50px rgba(67,39,28,.13);
-    }
-
-    .charm-cup::before {
-      content: "";
-      position: absolute;
-      width: 180px;
-      height: 35px;
-      border-radius: 50%;
-      background: #85513b;
-      top: -10px;
-      left: 15px;
-    }
-
-    .attached-charm {
-      position: absolute;
-      right: -26px;
-      top: 48px;
-      font-size: 38px;
-      transform-origin: top center;
-      animation: swing 2s ease-in-out infinite;
-    }
-
-    @keyframes swing {
-      0%,100% { transform: rotate(-9deg); }
-      50% { transform: rotate(9deg); }
-    }
-
-    .charm-options {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 25px;
-    }
-
-    .charm {
-      padding: 17px 10px;
-      border: 1px solid rgba(45,28,23,.15);
-      border-radius: 12px;
-      background: rgba(255,255,255,.28);
-      text-align: center;
-      transition: .25s;
-    }
-
-    .charm:hover, .charm.selected {
-      transform: translateY(-4px);
-      background: var(--paper);
-      border-color: var(--espresso);
-    }
-
-    .charm span {
-      display: block;
-      font-size: 23px;
-      margin-bottom: 6px;
-    }
-
-    /* SUNSET */
-
-    .sunset {
-      min-height: 650px;
-      background: linear-gradient(#d88d58 0%, #9c5843 45%, #39231f 100%);
-      color: white;
-      position: relative;
-      display: grid;
-      place-items: center;
-      text-align: center;
-      overflow: hidden;
-    }
-
-    .setting-sun {
-      position: absolute;
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      background: #f5c27b;
-      bottom: 70px;
-      box-shadow: 0 0 90px rgba(255,196,119,.25);
-      transition: transform .3s;
-    }
-
-    .sunset-content {
-      z-index: 2;
-      max-width: 600px;
-    }
-
-    .sunset h2 {
-      font-family: "Playfair Display", serif;
-      font-size: clamp(50px, 7vw, 90px);
-      font-weight: 400;
-      font-style: italic;
-    }
-
-    .sunset p {
-      margin-top: 14px;
-      color: rgba(255,255,255,.75);
-    }
-
-    /* MUSIC */
-
-    #music {
-      background: #2d1c17;
-      color: #f7f2e9;
-    }
-
-    .music-box {
-      border-top: 1px solid rgba(255,255,255,.15);
-      border-bottom: 1px solid rgba(255,255,255,.15);
-      padding: 50px 0;
-      display: grid;
-      grid-template-columns: 190px 1fr auto;
-      align-items: center;
-      gap: 45px;
-    }
-
-    .record {
-      width: 160px;
-      height: 160px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle, #c78a52 0 8%, #201511 9% 17%, #4a3027 18% 20%, #201511 21% 29%, #4a3027 30% 32%, #201511 33%);
-      animation: spin 9s linear infinite;
-      animation-play-state: paused;
-    }
-
-    .record.playing {
-      animation-play-state: running;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    .track-label {
-      font-size: 10px;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-      color: #c9aa91;
-    }
-
-    .track-name {
-      font-family: "Playfair Display", serif;
-      font-size: 36px;
-      font-style: italic;
-      margin: 8px 0;
-    }
-
-    .artist {
-      color: #bda99e;
-    }
-
-    .play-btn {
-      height: 60px;
-      width: 60px;
-      border-radius: 50%;
-      border: 1px solid rgba(255,255,255,.4);
+      padding: 0 0 3px;
+      border: 0;
+      border-bottom: 1px solid currentColor;
       background: transparent;
-      color: white;
-      font-size: 20px;
+      color: var(--terracotta);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
-    /* ABOUT */
+    .add-button:hover {
+      color: var(--espresso);
+    }
 
-    .about {
+    /* =========================================================
+       QUIET INTERLUDE
+       ========================================================= */
+
+    .interlude {
+      position: relative;
+      display: grid;
+      min-height: 70vh;
+      place-items: center;
+      overflow: hidden;
+      padding: 100px var(--page-x);
+      text-align: center;
+    }
+
+    .interlude-arch {
+      position: absolute;
+      left: 50%;
+      bottom: -250px;
+      width: min(640px, 80vw);
+      height: 760px;
+      border: 1px solid rgba(44, 30, 22, 0.15);
+      border-radius: 320px 320px 0 0;
+      transform: translateX(-50%);
+    }
+
+    .interlude-sun {
+      position: absolute;
+      left: 50%;
+      bottom: 70px;
+      width: clamp(140px, 20vw, 260px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--saffron);
+      opacity: 0.85;
+      transform: translateX(-50%);
+    }
+
+    .interlude-copy {
+      position: relative;
+      z-index: 2;
+      max-width: 850px;
+    }
+
+    .interlude h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(52px, 8vw, 115px);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.055em;
+      line-height: 0.95;
+    }
+
+    .interlude p {
+      max-width: 470px;
+      margin: 22px auto 0;
+      color: #5e4030;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    /* =========================================================
+       STORY
+       ========================================================= */
+
+    .story {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 9vw;
-      align-items: center;
+      gap: clamp(50px, 10vw, 150px);
+      align-items: start;
+      border-top: 1px solid rgba(44, 30, 22, 0.16);
     }
 
-    .about-quote {
-      font-family: "Playfair Display", serif;
-      font-size: clamp(35px, 4vw, 60px);
-      line-height: 1.1;
+    .story-quote {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(35px, 5vw, 70px);
+      font-weight: 400;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
     }
 
-    .about-copy {
-      color: var(--muted);
+    .story-copy {
+      max-width: 520px;
+      color: #5e4030;
+      font-size: 14px;
       line-height: 1.9;
     }
 
-    /* FOOTER */
-
-    footer {
-      background: #1f1512;
-      color: #e8ddd4;
-      padding: 70px 7% 30px;
+    .story-copy p {
+      margin: 0 0 22px;
     }
 
-    .footer-title {
-      font-family: "Playfair Display", serif;
-      font-size: clamp(42px, 6vw, 80px);
+    .story-signoff {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-style: italic;
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+
+    .footer {
+      position: relative;
+      overflow: hidden;
+      padding: 100px var(--page-x) 35px;
+      background: var(--espresso);
+      color: var(--ivory);
+    }
+
+    .footer::before {
+      content: "";
+      position: absolute;
+      top: -160px;
+      right: 6%;
+      width: 380px;
+      height: 380px;
+      border: 1px solid rgba(250, 246, 240, 0.12);
+      border-radius: 50%;
+    }
+
+    .footer-heading {
+      position: relative;
+      margin: 0 0 65px;
+      padding-bottom: 60px;
+      border-bottom: 1px solid rgba(250, 246, 240, 0.15);
+      font-family: var(--serif);
+      font-size: clamp(48px, 8vw, 112px);
       font-style: italic;
       font-weight: 400;
-      border-bottom: 1px solid rgba(255,255,255,.15);
-      padding-bottom: 45px;
+      letter-spacing: -0.055em;
+      line-height: 0.95;
     }
 
     .footer-grid {
-      padding-top: 35px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 30px;
-      font-size: 13px;
-      color: #b9a9a0;
+      grid-template-columns: 1.3fr 1fr 1fr;
+      gap: 50px;
     }
 
-    .footer-grid strong {
-      color: white;
+    .footer-label {
       display: block;
-      margin-bottom: 9px;
+      margin-bottom: 12px;
+      color: #d6b991;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
     }
 
-    /* CART */
+    .footer p {
+      margin: 0;
+      color: rgba(250, 246, 240, 0.67);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .copyright {
+      margin-top: 70px;
+      color: rgba(250, 246, 240, 0.4);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* =========================================================
+       CART OVERLAY + DRAWER
+       ========================================================= */
+
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(44, 30, 22, 0.3);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity 0.35s ease,
+        visibility 0.35s ease;
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
 
     .cart-drawer {
       position: fixed;
-      z-index: 2000;
-      width: min(420px, 100%);
-      height: 100vh;
+      z-index: 1000;
       top: 0;
-      right: -430px;
+      right: 0;
+      width: min(440px, 100%);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
       background: var(--paper);
-      padding: 30px;
-      box-shadow: -20px 0 60px rgba(0,0,0,.15);
-      transition: right .45s cubic-bezier(.2,.8,.2,1);
-      overflow-y: auto;
+      box-shadow: -30px 0 70px rgba(44, 30, 22, 0.18);
+      transform: translateX(105%);
+      transition: transform 0.42s cubic-bezier(0.22, 0.8, 0.25, 1);
     }
 
     .cart-drawer.open {
-      right: 0;
+      transform: translateX(0);
     }
 
-    .cart-top {
+    .cart-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 35px;
-    }
-
-    .cart-top h2 {
-      font-family: "Playfair Display", serif;
-      font-size: 32px;
-    }
-
-    .close {
-      border: none;
-      background: none;
-      font-size: 25px;
-    }
-
-    .cart-line {
-      padding: 15px 0;
+      min-height: 82px;
+      padding: 0 27px;
       border-bottom: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      gap: 15px;
     }
 
-    .cart-total {
-      margin-top: 25px;
-      display: flex;
-      justify-content: space-between;
+    .cart-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 27px;
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .close-cart {
+      width: 38px;
+      height: 38px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    .close-cart:hover {
+      background: var(--chai);
+    }
+
+    .receipt-top {
+      padding: 25px 27px 16px;
+      text-align: center;
+    }
+
+    .receipt-brand {
+      font-family: var(--serif);
       font-size: 18px;
-      font-weight: 600;
+      font-style: italic;
     }
 
-    /* REVEALS */
+    .receipt-meta {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .receipt-rule {
+      margin-top: 20px;
+      border: 0;
+      border-top: 1px dashed rgba(44, 30, 22, 0.28);
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 27px 25px;
+    }
+
+    .empty-cart {
+      padding: 55px 15px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty-cart-symbol {
+      display: block;
+      margin-bottom: 15px;
+      font-family: var(--serif);
+      font-size: 35px;
+    }
+
+    .empty-cart p {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-style: italic;
+    }
+
+    .cart-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 15px;
+      padding: 20px 0;
+      border-bottom: 1px dashed rgba(44, 30, 22, 0.25);
+    }
+
+    .cart-item-name {
+      margin-bottom: 6px;
+      font-family: var(--serif);
+      font-size: 16px;
+    }
+
+    .cart-item-price {
+      font-size: 12px;
+    }
+
+    .quantity {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      margin-top: 12px;
+    }
+
+    .quantity button {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .quantity button:hover {
+      border-color: var(--espresso);
+    }
+
+    .quantity span {
+      min-width: 15px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .remove-item {
+      margin-top: 9px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--terracotta);
+      font-size: 9px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .cart-footer {
+      padding: 22px 27px 28px;
+      border-top: 1px solid var(--line);
+      background: var(--paper);
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .grand-total {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(44, 30, 22, 0.28);
+      font-family: var(--serif);
+      font-size: 22px;
+    }
+
+    .checkout-button {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 22px;
+      border: 1px solid var(--espresso);
+      border-radius: 999px;
+      background: var(--espresso);
+      color: var(--ivory);
+      cursor: pointer;
+      transition:
+        transform 0.25s ease,
+        opacity 0.25s ease;
+    }
+
+    .checkout-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+
+    .checkout-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.4;
+    }
+
+    /* =========================================================
+       TOAST
+       ========================================================= */
+
+    .toast {
+      position: fixed;
+      z-index: 1500;
+      left: 50%;
+      bottom: 28px;
+      max-width: calc(100vw - 40px);
+      padding: 11px 17px;
+      border-radius: 999px;
+      background: var(--espresso);
+      color: var(--ivory);
+      box-shadow: 0 12px 30px rgba(44, 30, 22, 0.2);
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 20px);
+      transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* =========================================================
+       SCROLL REVEALS
+       ========================================================= */
 
     .reveal {
       opacity: 0;
-      transform: translateY(35px);
-      transition: opacity .8s ease, transform .8s ease;
+      transform: translateY(28px);
+      transition:
+        opacity 0.8s ease,
+        transform 0.8s ease;
     }
 
     .reveal.visible {
       opacity: 1;
-      transform: none;
+      transform: translateY(0);
     }
 
-    @media(max-width: 850px) {
-      .nav-links a {
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+
+    @media (max-width: 900px) {
+      .nav {
+        grid-template-columns: 1fr auto;
+      }
+
+      .nav-links {
         display: none;
       }
 
-      .hero,
-      .charm-layout,
-      .about {
-        grid-template-columns: 1fr;
-      }
-
       .hero {
-        padding-top: 120px;
+        grid-template-columns: 1fr;
+        gap: 60px;
+        padding-top: 125px;
       }
 
-      .hero-art {
-        height: 500px;
+      .hero h1 {
+        font-size: clamp(61px, 15vw, 105px);
+      }
+
+      .hero-visual {
+        justify-self: center;
+        width: min(100%, 520px);
+        height: 620px;
+      }
+
+      .scroll-note {
+        display: none;
+      }
+
+      .section-header {
+        grid-template-columns: 1fr;
+        gap: 20px;
       }
 
       .menu-grid {
         grid-template-columns: 1fr;
       }
 
-      .music-box {
+      .story {
         grid-template-columns: 1fr;
-        text-align: center;
-        justify-items: center;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .footer-grid > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 560px) {
+      :root {
+        --page-x: 20px;
+      }
+
+      .nav {
+        min-height: 64px;
+      }
+
+      .brand {
+        max-width: 170px;
+        font-size: 16px;
+      }
+
+      .order-button {
+        min-height: 36px;
+        padding: 0 12px;
+        font-size: 11px;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-top: 120px;
+        padding-bottom: 85px;
+      }
+
+      .hero h1 {
+        font-size: clamp(57px, 18vw, 88px);
+      }
+
+      .hero h1 em {
+        margin-left: 8px;
+      }
+
+      .hero-description {
+        font-size: 13px;
+      }
+
+      .hero-visual {
+        height: 490px;
+        min-height: 0;
+        border-radius: 180px 180px 14px 14px;
+      }
+
+      .hero-cup {
+        bottom: 90px;
+        width: 125px;
+        height: 100px;
+      }
+
+      .hero-cup::before {
+        width: 105px;
+      }
+
+      .hero-cup::after {
+        right: -39px;
+        width: 42px;
+        height: 45px;
+      }
+
+      .steam {
+        bottom: 185px;
+      }
+
+      .menu-controls {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .menu-item {
+        min-height: 0;
+        padding: 26px 0;
+      }
+
+      .menu-item:hover {
+        padding-left: 0;
+      }
+
+      .menu-description {
+        font-size: 12px;
+      }
+
+      .interlude {
+        min-height: 600px;
       }
 
       .footer-grid {
         grid-template-columns: 1fr;
       }
 
-      .charm-options {
-        grid-template-columns: repeat(2, 1fr);
+      .footer-grid > :first-child {
+        grid-column: auto;
+      }
+
+      .cart-drawer {
+        width: 100%;
       }
     }
 
-    @media(max-width: 520px) {
-      section {
-        padding: 80px 6%;
+    /* =========================================================
+       REDUCED MOTION
+       ========================================================= */
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
       }
 
-      .hero {
-        padding-left: 6%;
-        padding-right: 6%;
+      .reveal {
+        opacity: 1;
+        transform: none;
       }
 
-      .hero-art {
-        height: 420px;
-        border-radius: 160px 160px 15px 15px;
-      }
-
-      .menu-item {
-        grid-template-columns: 58px 1fr auto;
-        gap: 12px;
-      }
-
-      .food-art {
-        width: 58px;
-        height: 58px;
-      }
-
-      .menu-item p {
-        display: none;
+      .coffee-liquid {
+        transform: scaleY(1);
       }
     }
   </style>
@@ -938,490 +1370,1112 @@
 
 <body>
 
-<div id="loader">
-  <div class="loader-inner">
-    <div style="position:relative; width:92px; margin:auto;">
-      <div class="pour"></div>
-      <div class="cup">
-        <div class="coffee-fill"></div>
-        <span class="steam s1"></span>
-        <span class="steam s2"></span>
-        <span class="steam s3"></span>
-      </div>
-    </div>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-    <div class="loader-title">Caramel & Daydreams</div>
-    <div class="loader-note">brewing something lovely</div>
+  <!-- =======================================================
+       LOADER
+       ======================================================= -->
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-inner">
+
+      <svg
+        class="loader-cup"
+        viewBox="0 0 160 150"
+        role="img"
+        aria-label="Coffee pouring into a cup"
+      >
+        <defs>
+          <clipPath id="cupClip">
+            <path d="M28 70 H118 V103 C118 126 101 139 73 139 C45 139 28 126 28 103 Z"/>
+          </clipPath>
+        </defs>
+
+        <rect
+          class="pour-stream"
+          x="70"
+          y="2"
+          width="6"
+          height="76"
+          rx="3"
+          fill="#6E4934"
+        />
+
+        <g clip-path="url(#cupClip)">
+          <rect
+            class="coffee-liquid"
+            x="20"
+            y="76"
+            width="110"
+            height="70"
+            fill="#8B5B3E"
+          />
+        </g>
+
+        <path
+          class="cup-outline"
+          d="M28 70 H118 V103 C118 126 101 139 73 139 C45 139 28 126 28 103 Z"
+        />
+
+        <path
+          class="cup-outline"
+          d="M118 80 H129 C145 80 147 108 130 113 H117"
+        />
+
+        <path
+          class="cup-outline"
+          d="M22 139 H124"
+        />
+      </svg>
+
+      <p class="loader-brand">Caramel & Daydreams</p>
+      <div class="loader-small">brewing something lovely</div>
+
+    </div>
   </div>
-</div>
 
-<nav>
-  <a class="logo" href="#">Caramel & Daydreams</a>
 
-  <div class="nav-links">
-    <a href="#menu">Menu</a>
-    <a href="#charms">Charm Bar</a>
-    <a href="#music">After Hours</a>
-    <a href="#about">Our Story</a>
-    <button class="cart-btn" onclick="toggleCart()">Bag · <span id="cartCount">0</span></button>
-  </div>
-</nav>
+  <!-- =======================================================
+       NAVIGATION
+       ======================================================= -->
 
-<main>
+  <header>
+    <nav class="nav" id="navbar" aria-label="Main navigation">
 
-  <section class="hero" id="home">
-    <div class="sun"></div>
+      <a href="#home" class="brand">
+        Caramel & Daydreams
+      </a>
 
-    <div class="reveal">
-      <div class="eyebrow">Coffee · Conversations · Daydreams</div>
-
-      <h1>
-        Caramel
-        <em>& Daydreams</em>
-      </h1>
-
-      <div class="tagline">coffee, conversations & thoda sa sukoon.</div>
-
-      <p class="hero-copy">
-        A little café made for slow mornings, long conversations and
-        cups you remember. Familiar Indian warmth meets the quiet charm
-        of a neighbourhood European café.
-      </p>
-
-      <div class="hero-buttons">
-        <a href="#menu" class="primary">Explore the menu ↓</a>
-        <a href="#charms" class="secondary">Find your charm</a>
-      </div>
-    </div>
-
-    <div class="hero-art reveal">
-      <div class="window-sun"></div>
-
-      <div class="hero-steam">
-        <span></span>
-        <span></span>
+      <div class="nav-links">
+        <a class="nav-link" href="#menu">Menu</a>
+        <a class="nav-link" href="#pause">Slow Hours</a>
+        <a class="nav-link" href="#story">Our Story</a>
       </div>
 
-      <div class="hero-mug">
-        <div class="latte"></div>
-      </div>
+      <button
+        class="order-button"
+        id="openCart"
+        type="button"
+        aria-label="Open your order"
+        aria-controls="cartDrawer"
+        aria-expanded="false"
+      >
+        Order
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
 
-      <div class="table"></div>
-      <div class="hindi-note">थोड़ा सा सुकून ♡</div>
-    </div>
-  </section>
-
-
-  <section id="menu">
-    <div class="section-head reveal">
-      <div class="eyebrow">From our kitchen</div>
-      <h2>A menu made for <em>lingering.</em></h2>
-      <p>
-        Familiar favourites, a little nostalgia and a few unexpected
-        combinations from our kitchen.
-      </p>
-    </div>
-
-    <div class="menu-tabs reveal">
-      <button class="tab active" onclick="filterMenu('all',this)">Everything</button>
-      <button class="tab" onclick="filterMenu('coffee',this)">Coffee & Cold Brews</button>
-      <button class="tab" onclick="filterMenu('cake',this)">Cakes</button>
-      <button class="tab" onclick="filterMenu('oven',this)">From the Oven</button>
-    </div>
-
-    <div class="menu-grid" id="menuGrid"></div>
-  </section>
+    </nav>
+  </header>
 
 
-  <section id="charms">
-    <div class="arch"></div>
+  <main id="main">
 
-    <div class="charm-layout">
+    <!-- =====================================================
+         HERO
+         ===================================================== -->
 
-      <div class="charm-cup-wrap reveal">
-        <div class="charm-cup">
-          <div class="attached-charm" id="attachedCharm">⭐</div>
-        </div>
-      </div>
+    <section class="hero" id="home">
 
-      <div class="reveal">
-        <div class="eyebrow">The Charm Bar</div>
+      <div class="hero-copy reveal">
 
-        <div class="section-head" style="margin-bottom:25px">
-          <h2>Make the cup <em>yours.</em></h2>
-          <p>
-            Every coffee can carry a tiny charm. Pick the one that
-            feels most like your mood today.
-          </p>
+        <div class="eyebrow">
+          Coffee · Conversations · Daydreams
         </div>
 
-        <div class="charm-options">
-          <button class="charm selected" onclick="chooseCharm('⭐','Golden Star',this)">
-            <span>⭐</span>Golden Star
-          </button>
+        <h1>
+          Caramel
+          <em>& Daydreams</em>
+        </h1>
 
-          <button class="charm" onclick="chooseCharm('🌙','Sleepy Moon',this)">
-            <span>🌙</span>Sleepy Moon
-          </button>
+        <p class="hero-tagline">
+          coffee, conversations & thoda sa sukoon.
+        </p>
 
-          <button class="charm" onclick="chooseCharm('♡','Little Heart',this)">
-            <span>♡</span>Little Heart
-          </button>
+        <p class="hero-description">
+          A quiet little café for unhurried mornings, long conversations
+          and cups worth remembering. Indian warmth meets the ease of a
+          neighbourhood European coffee house.
+        </p>
 
-          <button class="charm" onclick="chooseCharm('🥐','Tiny Croissant',this)">
-            <span>🥐</span>Tiny Croissant
-          </button>
+        <div class="hero-actions">
+          <a href="#menu" class="button button-dark">
+            Explore the menu
+          </a>
 
-          <button class="charm" onclick="chooseCharm('❄','Snowflake',this)">
-            <span>❄</span>Snowflake
-          </button>
-
-          <button class="charm" onclick="chooseCharm('☕','Coffee Cup',this)">
-            <span>☕</span>Coffee Cup
-          </button>
+          <a href="#story" class="button button-light">
+            Our little story
+          </a>
         </div>
 
-        <p style="margin-top:20px;color:var(--muted)">
-          Your charm: <strong id="charmName">Golden Star</strong>
-        </p>
       </div>
 
-    </div>
-  </section>
 
+      <div class="hero-visual reveal" aria-hidden="true">
 
-  <section class="sunset">
-    <div class="setting-sun" id="settingSun"></div>
+        <div class="hero-sun"></div>
+        <div class="arch-line"></div>
 
-    <div class="sunset-content reveal">
-      <div class="eyebrow" style="color:#f4d1ac">5:47 PM · the café slows down</div>
-      <h2>Stay for sunset.</h2>
-      <p>
-        One more coffee. One more song. No need to rush home just yet.
-      </p>
-    </div>
-  </section>
+        <div class="steam">
+          <span class="steam-line"></span>
+          <span class="steam-line"></span>
+        </div>
 
+        <div class="hero-cup"></div>
+        <div class="hero-table"></div>
 
-  <section id="music">
-    <div class="section-head reveal">
-      <div class="eyebrow" style="color:#c9aa91">After Hours</div>
-      <h2>Something soft is <em>playing.</em></h2>
-      <p style="color:#bda99e">
-        A tiny soundtrack for reading, talking, working or simply doing nothing.
-      </p>
-    </div>
+        <div class="hindi-note">
+          थोड़ा सा सुकून
+        </div>
 
-    <div class="music-box reveal">
-      <div class="record" id="record"></div>
-
-      <div>
-        <div class="track-label">Now playing</div>
-        <div class="track-name" id="trackName">Slow Sunday</div>
-        <div class="artist" id="artist">Caramel House Sessions</div>
       </div>
 
-      <button class="play-btn" onclick="toggleMusic()" id="playButton">▶</button>
-    </div>
-  </section>
-
-
-  <section id="about">
-    <div class="about">
-      <div class="about-quote reveal">
-        “Somewhere between a coffee shop and the feeling of finally
-        having nowhere else to be.”
+      <div class="scroll-note">
+        Scroll slowly ↓
       </div>
 
-      <div class="about-copy reveal">
-        <div class="eyebrow">Our little story</div>
-
-        <p>
-          Caramel & Daydreams began with a simple idea: cafés don't
-          have to be loud to be memorable.
-        </p>
-
-        <br>
-
-        <p>
-          We borrowed the warmth of Indian homes, the slowness of
-          European cafés, a little music, a lot of caramel and created
-          a place for people who occasionally need the world to move
-          a little slower.
-        </p>
-
-        <br>
-
-        <p><em>Come for coffee. Stay because you forgot to check the time.</em></p>
-      </div>
-    </div>
-  </section>
-
-</main>
+    </section>
 
 
-<footer>
-  <div class="footer-title">
-    meet you over coffee?
-  </div>
+    <!-- =====================================================
+         MENU
+         ===================================================== -->
 
-  <div class="footer-grid">
-    <div>
-      <strong>Caramel & Daydreams</strong>
-      Coffee · conversations · thoda sa sukoon.
-    </div>
+    <section class="section menu-section" id="menu">
 
-    <div>
-      <strong>Opening hours</strong>
-      Mon–Fri · 8:00 AM – 10:00 PM<br>
-      Sat–Sun · 9:00 AM – 11:00 PM
-    </div>
-
-    <div>
-      <strong>Find us</strong>
-      Your café address here<br>
-      Instagram · Pinterest · Spotify
-    </div>
-  </div>
-</footer>
-
-
-<div class="cart-drawer" id="cartDrawer">
-  <div class="cart-top">
-    <h2>Your table</h2>
-    <button class="close" onclick="toggleCart()">×</button>
-  </div>
-
-  <div id="cartItems">
-    <p style="color:var(--muted)">Your order is still daydreaming.</p>
-  </div>
-
-  <div class="cart-total">
-    <span>Total</span>
-    <span id="cartTotal">₹0</span>
-  </div>
-</div>
-
-
-<script>
-  const menu = [
-    {
-      name: "Classic Cold Coffee",
-      category: "coffee",
-      price: 180,
-      icon: "🥤",
-      desc: "When you don't know what to order, don't overthink — just order something simple."
-    },
-    {
-      name: "Caramel Daydream Latte",
-      category: "coffee",
-      price: 220,
-      icon: "☕",
-      desc: "Espresso, steamed milk and slow caramel."
-    },
-    {
-      name: "Gur Caramel Latte",
-      category: "coffee",
-      price: 230,
-      icon: "☕",
-      desc: "Jaggery caramel meets a soft double espresso."
-    },
-    {
-      name: "Rose Pistachio Cold Brew",
-      category: "coffee",
-      price: 240,
-      icon: "🥤",
-      desc: "Cold brew with rose cream and crushed pistachio."
-    },
-    {
-      name: "Hazelnut Cappuccino",
-      category: "coffee",
-      price: 190,
-      icon: "☕",
-      desc: "Nutty, warm and quietly comforting."
-    },
-    {
-      name: "Chocolate Truffle Cake",
-      category: "cake",
-      price: 450,
-      icon: "🍰",
-      desc: "Dark chocolate, soft ganache and zero restraint."
-    },
-    {
-      name: "Blueberry Cheesecake",
-      category: "cake",
-      price: 600,
-      icon: "🍰",
-      desc: "Creamy cheesecake with a tart blueberry finish."
-    },
-    {
-      name: "Filter Coffee Tiramisu",
-      category: "cake",
-      price: 390,
-      icon: "🍰",
-      desc: "Italian tiramisu with a South Indian coffee soul."
-    },
-    {
-      name: "Cardamom Cinnamon Roll",
-      category: "oven",
-      price: 170,
-      icon: "🥮",
-      desc: "Warm cinnamon, green cardamom and brown sugar."
-    },
-    {
-      name: "Butter Croissant",
-      category: "oven",
-      price: 120,
-      icon: "🥐",
-      desc: "Flaky, buttery and best eaten while still warm."
-    }
-  ];
-
-  let selectedCharm = "Golden Star";
-  let cart = [];
-  let musicPlaying = false;
-
-  window.addEventListener("load", () => {
-    renderMenu(menu);
-
-    setTimeout(() => {
-      document.getElementById("loader").classList.add("hide");
-    }, 3200);
-  });
-
-  function renderMenu(items) {
-    const grid = document.getElementById("menuGrid");
-
-    grid.innerHTML = items.map(item => `
-      <article class="menu-item reveal">
-        <div class="food-art">${item.icon}</div>
+      <div class="section-header reveal">
 
         <div>
-          <h3>${item.name}</h3>
-          <p>${item.desc}</p>
-          <button
-            class="add"
-            onclick='addToCart(${JSON.stringify(item)})'>
-            + add to order
-          </button>
+          <span class="section-number">01 · From our kitchen</span>
+
+          <h2 class="section-title">
+            A menu made for
+            <em>lingering.</em>
+          </h2>
         </div>
 
-        <div class="price">₹${item.price}</div>
-      </article>
-    `).join("");
+        <p class="section-intro">
+          Familiar favourites, a little nostalgia and a few combinations
+          that borrow equally from Indian kitchens and slow café mornings.
+        </p>
 
-    observeReveals();
-  }
+      </div>
 
-  function filterMenu(category, button) {
-    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
-    button.classList.add("active");
 
-    const filtered = category === "all"
-      ? menu
-      : menu.filter(item => item.category === category);
+      <div class="menu-controls reveal">
 
-    renderMenu(filtered);
-  }
+        <div class="menu-tabs" role="tablist" aria-label="Menu categories">
 
-  function chooseCharm(symbol, name, button) {
-    selectedCharm = name;
+          <button
+            class="menu-tab active"
+            type="button"
+            data-filter="all"
+            role="tab"
+            aria-selected="true"
+          >
+            All
+          </button>
 
-    document.getElementById("attachedCharm").textContent = symbol;
-    document.getElementById("charmName").textContent = name;
+          <button
+            class="menu-tab"
+            type="button"
+            data-filter="coffee"
+            role="tab"
+            aria-selected="false"
+          >
+            Coffee & Cold Brews
+          </button>
 
-    document.querySelectorAll(".charm").forEach(c => c.classList.remove("selected"));
-    button.classList.add("selected");
-  }
+          <button
+            class="menu-tab"
+            type="button"
+            data-filter="mithai"
+            role="tab"
+            aria-selected="false"
+          >
+            Mithai Meets Coffee
+          </button>
 
-  function addToCart(item) {
-    cart.push({
-      ...item,
-      charm: selectedCharm
+          <button
+            class="menu-tab"
+            type="button"
+            data-filter="oven"
+            role="tab"
+            aria-selected="false"
+          >
+            From the Oven
+          </button>
+
+        </div>
+
+        <div class="menu-count" id="menuCount"></div>
+
+      </div>
+
+
+      <div class="menu-grid" id="menuGrid" aria-live="polite"></div>
+
+    </section>
+
+
+    <!-- =====================================================
+         SUNSET / QUIET INTERLUDE
+         ===================================================== -->
+
+    <section class="interlude" id="pause">
+
+      <div class="interlude-arch" aria-hidden="true"></div>
+      <div class="interlude-sun" id="settingSun" aria-hidden="true"></div>
+
+      <div class="interlude-copy reveal">
+
+        <span class="section-number">
+          05:47 PM · slow hours
+        </span>
+
+        <h2>
+          Stay for sunset.
+        </h2>
+
+        <p>
+          One more coffee. One more conversation.
+          The evening can wait a little longer.
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- =====================================================
+         STORY
+         ===================================================== -->
+
+    <section class="section story" id="story">
+
+      <blockquote class="story-quote reveal">
+        “Somewhere between a coffee shop and the feeling of finally
+        having nowhere else to be.”
+      </blockquote>
+
+      <div class="story-copy reveal">
+
+        <span class="section-number">
+          02 · Our little story
+        </span>
+
+        <p>
+          Caramel & Daydreams began with a simple thought: cafés do not
+          need to be loud to be memorable.
+        </p>
+
+        <p>
+          We borrowed the warmth of Indian homes, the slowness of old
+          European cafés, a little brass, a little terracotta, plenty
+          of coffee and created a place where the world is allowed to
+          move a little slower.
+        </p>
+
+        <p>
+          Come for a cold coffee. Stay for cake. Forget to check the time.
+        </p>
+
+        <div class="story-signoff">
+          made with warmth & thoda sa sukoon.
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =======================================================
+       FOOTER
+       ======================================================= -->
+
+  <footer class="footer">
+
+    <h2 class="footer-heading reveal">
+      meet you over coffee?
+    </h2>
+
+    <div class="footer-grid">
+
+      <div>
+        <span class="footer-label">Caramel & Daydreams</span>
+        <p>
+          Coffee, conversations and thoda sa sukoon.<br />
+          Made for slow mornings and softer evenings.
+        </p>
+      </div>
+
+      <div>
+        <span class="footer-label">Hours</span>
+        <p>
+          Monday – Friday · 8 AM – 10 PM<br />
+          Saturday – Sunday · 9 AM – 11 PM
+        </p>
+      </div>
+
+      <div>
+        <span class="footer-label">Find us</span>
+        <p>
+          Instagram · Pinterest<br />
+          Coffee first, directions second.
+        </p>
+      </div>
+
+    </div>
+
+    <div class="copyright">
+      © <span id="year"></span> Caramel & Daydreams
+    </div>
+
+  </footer>
+
+
+  <!-- =======================================================
+       CART DRAWER
+       ======================================================= -->
+
+  <div
+    class="drawer-overlay"
+    id="drawerOverlay"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    class="cart-drawer"
+    id="cartDrawer"
+    aria-label="Your order"
+    aria-hidden="true"
+  >
+
+    <div class="cart-header">
+
+      <h2 class="cart-title">
+        Your order
+      </h2>
+
+      <button
+        class="close-cart"
+        id="closeCart"
+        type="button"
+        aria-label="Close order drawer"
+      >
+        ×
+      </button>
+
+    </div>
+
+
+    <div class="receipt-top">
+
+      <div class="receipt-brand">
+        Caramel & Daydreams
+      </div>
+
+      <div class="receipt-meta">
+        your little café receipt
+      </div>
+
+      <hr class="receipt-rule" />
+
+    </div>
+
+
+    <div class="cart-items" id="cartItems"></div>
+
+
+    <div class="cart-footer">
+
+      <div class="total-row">
+        <span>Subtotal</span>
+        <span id="subtotal">₹0</span>
+      </div>
+
+      <div class="total-row">
+        <span>Taxes included</span>
+        <span>—</span>
+      </div>
+
+      <div class="grand-total">
+        <span>Total</span>
+        <span id="grandTotal">₹0</span>
+      </div>
+
+      <button
+        class="checkout-button"
+        id="checkoutButton"
+        type="button"
+        disabled
+      >
+        Place order
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- Toast -->
+
+  <div
+    class="toast"
+    id="toast"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+
+  <script>
+    /* =========================================================
+       DATA
+       ========================================================= */
+
+    const menuItems = [
+      {
+        id: 1,
+        name: "Classic Cold Coffee",
+        category: "coffee",
+        label: "Coffee & Cold Brews",
+        price: 180,
+        description:
+          "When you don't know what to order, don't overthink — just order something simple."
+      },
+      {
+        id: 2,
+        name: "Caramel Daydream Latte",
+        category: "coffee",
+        label: "Coffee & Cold Brews",
+        price: 220,
+        description:
+          "Espresso, steamed milk and slow caramel with a quiet pinch of sea salt."
+      },
+      {
+        id: 3,
+        name: "Hazelnut Cappuccino",
+        category: "coffee",
+        label: "Coffee & Cold Brews",
+        price: 190,
+        description:
+          "Toasted hazelnut, espresso and a cloud of softly textured milk."
+      },
+      {
+        id: 4,
+        name: "Vanilla Bean Cold Brew",
+        category: "coffee",
+        label: "Coffee & Cold Brews",
+        price: 210,
+        description:
+          "Slow-steeped coffee with vanilla bean cream and a clean, mellow finish."
+      },
+      {
+        id: 5,
+        name: "Gur Caramel Latte",
+        category: "mithai",
+        label: "Mithai Meets Coffee",
+        price: 230,
+        description:
+          "Double espresso softened with jaggery caramel and warm milk."
+      },
+      {
+        id: 6,
+        name: "Rose Pistachio Cold Brew",
+        category: "mithai",
+        label: "Mithai Meets Coffee",
+        price: 240,
+        description:
+          "Cold brew finished with delicate rose cream and crushed pistachio."
+      },
+      {
+        id: 7,
+        name: "Filter Coffee Tiramisu",
+        category: "mithai",
+        label: "Mithai Meets Coffee",
+        price: 390,
+        description:
+          "Classic tiramisu with the deep roasted character of South Indian filter coffee."
+      },
+      {
+        id: 8,
+        name: "Chocolate Truffle Slice",
+        category: "oven",
+        label: "From the Oven",
+        price: 260,
+        description:
+          "Dark chocolate sponge, silky ganache and just enough bitterness."
+      },
+      {
+        id: 9,
+        name: "Cardamom Cinnamon Roll",
+        category: "oven",
+        label: "From the Oven",
+        price: 170,
+        description:
+          "A warm cinnamon spiral with green cardamom, brown sugar and vanilla glaze."
+      },
+      {
+        id: 10,
+        name: "Butter Croissant",
+        category: "oven",
+        label: "From the Oven",
+        price: 120,
+        description:
+          "Flaky, buttery and best eaten while the centre is still warm."
+      },
+      {
+        id: 11,
+        name: "Blueberry Cheesecake",
+        category: "oven",
+        label: "From the Oven",
+        price: 290,
+        description:
+          "Creamy baked cheesecake balanced with tart blueberry compote."
+      },
+      {
+        id: 12,
+        name: "Sea-Salt Choco Chip Cookie",
+        category: "oven",
+        label: "From the Oven",
+        price: 160,
+        description:
+          "Dark chocolate chunks, browned butter and a tiny scattering of sea salt."
+      }
+    ];
+
+
+    /* =========================================================
+       STATE
+       ========================================================= */
+
+    const cart = new Map();
+    let activeFilter = "all";
+    let toastTimer = null;
+
+
+    /* =========================================================
+       ELEMENTS
+       ========================================================= */
+
+    const loader = document.getElementById("loader");
+    const navbar = document.getElementById("navbar");
+
+    const menuGrid = document.getElementById("menuGrid");
+    const menuCount = document.getElementById("menuCount");
+
+    const openCartButton = document.getElementById("openCart");
+    const closeCartButton = document.getElementById("closeCart");
+
+    const cartDrawer = document.getElementById("cartDrawer");
+    const drawerOverlay = document.getElementById("drawerOverlay");
+
+    const cartItemsElement = document.getElementById("cartItems");
+    const cartCountElement = document.getElementById("cartCount");
+
+    const subtotalElement = document.getElementById("subtotal");
+    const grandTotalElement = document.getElementById("grandTotal");
+
+    const checkoutButton = document.getElementById("checkoutButton");
+
+    const toast = document.getElementById("toast");
+
+    const settingSun = document.getElementById("settingSun");
+
+
+    /* =========================================================
+       LOADER
+       ========================================================= */
+
+    window.addEventListener("load", () => {
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      const delay = reducedMotion ? 150 : 2600;
+
+      window.setTimeout(() => {
+        loader.classList.add("is-hidden");
+      }, delay);
     });
 
-    updateCart();
-  }
 
-  function updateCart() {
-    document.getElementById("cartCount").textContent = cart.length;
+    /* =========================================================
+       MENU
+       ========================================================= */
 
-    const container = document.getElementById("cartItems");
-
-    if (!cart.length) {
-      container.innerHTML =
-        '<p style="color:var(--muted)">Your order is still daydreaming.</p>';
-    } else {
-      container.innerHTML = cart.map((item, index) => `
-        <div class="cart-line">
-          <div>
-            <strong>${item.name}</strong>
-            <div style="font-size:12px;color:var(--muted);margin-top:4px">
-              charm · ${item.charm}
-            </div>
-            <button
-              onclick="removeItem(${index})"
-              style="border:0;background:none;color:var(--terracotta);font-size:11px;margin-top:7px">
-              remove
-            </button>
-          </div>
-
-          <div>₹${item.price}</div>
-        </div>
-      `).join("");
+    function formatPrice(value) {
+      return `₹${value.toLocaleString("en-IN")}`;
     }
 
-    const total = cart.reduce((sum, item) => sum + item.price, 0);
-    document.getElementById("cartTotal").textContent = `₹${total}`;
-  }
 
-  function removeItem(index) {
-    cart.splice(index, 1);
-    updateCart();
-  }
+    function renderMenu() {
+      const filteredItems =
+        activeFilter === "all"
+          ? menuItems
+          : menuItems.filter(
+              item => item.category === activeFilter
+            );
 
-  function toggleCart() {
-    document.getElementById("cartDrawer").classList.toggle("open");
-  }
+      menuCount.textContent =
+        `${filteredItems.length} ${filteredItems.length === 1 ? "item" : "items"}`;
 
-  function toggleMusic() {
-    musicPlaying = !musicPlaying;
+      menuGrid.innerHTML = filteredItems
+        .map(
+          item => `
+            <article class="menu-item">
+              <div>
+                <div class="menu-category">
+                  ${item.label}
+                </div>
 
-    const record = document.getElementById("record");
-    const button = document.getElementById("playButton");
+                <h3 class="menu-name">
+                  ${item.name}
+                </h3>
 
-    record.classList.toggle("playing", musicPlaying);
-    button.textContent = musicPlaying ? "❚❚" : "▶";
-  }
+                <p class="menu-description">
+                  ${item.description}
+                </p>
 
-  function observeReveals() {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-        }
+                <button
+                  class="add-button"
+                  type="button"
+                  data-add="${item.id}"
+                  aria-label="Add ${item.name} to order"
+                >
+                  Add to order
+                </button>
+              </div>
+
+              <div class="menu-price">
+                ${formatPrice(item.price)}
+              </div>
+            </article>
+          `
+        )
+        .join("");
+    }
+
+
+    document.querySelectorAll(".menu-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        activeFilter = tab.dataset.filter;
+
+        document.querySelectorAll(".menu-tab").forEach(button => {
+          const active = button === tab;
+
+          button.classList.toggle("active", active);
+          button.setAttribute(
+            "aria-selected",
+            active ? "true" : "false"
+          );
+        });
+
+        renderMenu();
       });
-    }, { threshold: 0.12 });
+    });
 
-    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
-  }
 
-  observeReveals();
+    menuGrid.addEventListener("click", event => {
+      const button = event.target.closest("[data-add]");
 
-  window.addEventListener("scroll", () => {
-    const sunset = document.querySelector(".sunset");
-    const sun = document.getElementById("settingSun");
+      if (!button) return;
 
-    const rect = sunset.getBoundingClientRect();
-    const progress = Math.max(
-      0,
-      Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height))
+      const itemId = Number(button.dataset.add);
+      addToCart(itemId);
+    });
+
+
+    /* =========================================================
+       CART
+       ========================================================= */
+
+    function addToCart(itemId) {
+      const existing = cart.get(itemId);
+
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.set(itemId, {
+          item: menuItems.find(item => item.id === itemId),
+          quantity: 1
+        });
+      }
+
+      renderCart();
+
+      const item = menuItems.find(item => item.id === itemId);
+      showToast(`${item.name} added to your order`);
+    }
+
+
+    function changeQuantity(itemId, amount) {
+      const entry = cart.get(itemId);
+
+      if (!entry) return;
+
+      entry.quantity += amount;
+
+      if (entry.quantity <= 0) {
+        cart.delete(itemId);
+      }
+
+      renderCart();
+    }
+
+
+    function removeFromCart(itemId) {
+      const entry = cart.get(itemId);
+
+      if (entry) {
+        showToast(`${entry.item.name} removed`);
+      }
+
+      cart.delete(itemId);
+      renderCart();
+    }
+
+
+    function renderCart() {
+      const entries = Array.from(cart.values());
+
+      const totalQuantity = entries.reduce(
+        (total, entry) => total + entry.quantity,
+        0
+      );
+
+      const total = entries.reduce(
+        (sum, entry) =>
+          sum + entry.item.price * entry.quantity,
+        0
+      );
+
+      cartCountElement.textContent = totalQuantity;
+
+      subtotalElement.textContent = formatPrice(total);
+      grandTotalElement.textContent = formatPrice(total);
+
+      checkoutButton.disabled = entries.length === 0;
+
+      if (entries.length === 0) {
+        cartItemsElement.innerHTML = `
+          <div class="empty-cart">
+            <span class="empty-cart-symbol">☕</span>
+            <p>Your order is still daydreaming.</p>
+          </div>
+        `;
+
+        return;
+      }
+
+      cartItemsElement.innerHTML = entries
+        .map(
+          ({ item, quantity }) => `
+            <div class="cart-item">
+
+              <div>
+                <div class="cart-item-name">
+                  ${item.name}
+                </div>
+
+                <div class="cart-item-price">
+                  ${formatPrice(item.price)} × ${quantity}
+                </div>
+
+                <div class="quantity">
+
+                  <button
+                    type="button"
+                    data-minus="${item.id}"
+                    aria-label="Decrease ${item.name} quantity"
+                  >
+                    −
+                  </button>
+
+                  <span>
+                    ${quantity}
+                  </span>
+
+                  <button
+                    type="button"
+                    data-plus="${item.id}"
+                    aria-label="Increase ${item.name} quantity"
+                  >
+                    +
+                  </button>
+
+                </div>
+
+                <br />
+
+                <button
+                  class="remove-item"
+                  type="button"
+                  data-remove="${item.id}"
+                >
+                  remove
+                </button>
+
+              </div>
+
+              <strong>
+                ${formatPrice(item.price * quantity)}
+              </strong>
+
+            </div>
+          `
+        )
+        .join("");
+    }
+
+
+    cartItemsElement.addEventListener("click", event => {
+      const plus = event.target.closest("[data-plus]");
+      const minus = event.target.closest("[data-minus]");
+      const remove = event.target.closest("[data-remove]");
+
+      if (plus) {
+        changeQuantity(Number(plus.dataset.plus), 1);
+      }
+
+      if (minus) {
+        changeQuantity(Number(minus.dataset.minus), -1);
+      }
+
+      if (remove) {
+        removeFromCart(Number(remove.dataset.remove));
+      }
+    });
+
+
+    /* =========================================================
+       DRAWER
+       ========================================================= */
+
+    function openCart() {
+      cartDrawer.classList.add("open");
+      drawerOverlay.classList.add("open");
+
+      cartDrawer.setAttribute("aria-hidden", "false");
+      drawerOverlay.setAttribute("aria-hidden", "false");
+      openCartButton.setAttribute("aria-expanded", "true");
+
+      document.body.classList.add("drawer-open");
+
+      closeCartButton.focus();
+    }
+
+
+    function closeCart() {
+      cartDrawer.classList.remove("open");
+      drawerOverlay.classList.remove("open");
+
+      cartDrawer.setAttribute("aria-hidden", "true");
+      drawerOverlay.setAttribute("aria-hidden", "true");
+      openCartButton.setAttribute("aria-expanded", "false");
+
+      document.body.classList.remove("drawer-open");
+    }
+
+
+    openCartButton.addEventListener("click", openCart);
+    closeCartButton.addEventListener("click", closeCart);
+    drawerOverlay.addEventListener("click", closeCart);
+
+
+    document.addEventListener("keydown", event => {
+      if (
+        event.key === "Escape" &&
+        cartDrawer.classList.contains("open")
+      ) {
+        closeCart();
+        openCartButton.focus();
+      }
+    });
+
+
+    /* =========================================================
+       CHECKOUT DEMO
+       ========================================================= */
+
+    checkoutButton.addEventListener("click", () => {
+      if (cart.size === 0) return;
+
+      showToast("Order noted — your coffee is getting ready ♡");
+
+      cart.clear();
+      renderCart();
+
+      window.setTimeout(closeCart, 850);
+    });
+
+
+    /* =========================================================
+       TOAST
+       ========================================================= */
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+
+      window.clearTimeout(toastTimer);
+
+      toastTimer = window.setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2200);
+    }
+
+
+    /* =========================================================
+       SCROLL REVEALS
+       ========================================================= */
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+
+    if ("IntersectionObserver" in window && !reducedMotion) {
+      const revealObserver = new IntersectionObserver(
+        entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        {
+          threshold: 0.12
+        }
+      );
+
+      document
+        .querySelectorAll(".reveal")
+        .forEach(element => revealObserver.observe(element));
+    } else {
+      document
+        .querySelectorAll(".reveal")
+        .forEach(element => element.classList.add("visible"));
+    }
+
+
+    /* =========================================================
+       SUNRISE → SUNSET BACKGROUND SHIFT
+       ========================================================= */
+
+    const morning = [250, 246, 240];
+    const evening = [232, 188, 137];
+
+    let ticking = false;
+
+
+    function interpolate(start, end, progress) {
+      return Math.round(
+        start + (end - start) * progress
+      );
+    }
+
+
+    function updateAtmosphere() {
+      const scrollable =
+        document.documentElement.scrollHeight -
+        window.innerHeight;
+
+      const progress =
+        scrollable > 0
+          ? Math.min(
+              1,
+              Math.max(0, window.scrollY / scrollable)
+            )
+          : 0;
+
+      /*
+        Keep the page pale for most of the journey,
+        then let sunset warmth gradually arrive.
+      */
+      const warmth = Math.pow(progress, 1.45) * 0.78;
+
+      const r = interpolate(
+        morning[0],
+        evening[0],
+        warmth
+      );
+
+      const g = interpolate(
+        morning[1],
+        evening[1],
+        warmth
+      );
+
+      const b = interpolate(
+        morning[2],
+        evening[2],
+        warmth
+      );
+
+      document.body.style.backgroundColor =
+        `rgb(${r}, ${g}, ${b})`;
+
+      /*
+        Lower the interlude sun gently as the
+        section passes through the viewport.
+      */
+      if (!reducedMotion && settingSun) {
+        const section =
+          settingSun.closest(".interlude");
+
+        const rect = section.getBoundingClientRect();
+
+        const sectionProgress = Math.max(
+          0,
+          Math.min(
+            1,
+            (window.innerHeight - rect.top) /
+              (window.innerHeight + rect.height)
+          )
+        );
+
+        settingSun.style.transform =
+          `translate(-50%, ${sectionProgress * 100}px)`;
+      }
+
+      navbar.classList.toggle(
+        "scrolled",
+        window.scrollY > 25
+      );
+
+      ticking = false;
+    }
+
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(
+            updateAtmosphere
+          );
+
+          ticking = true;
+        }
+      },
+      { passive: true }
     );
 
-    sun.style.transform = `translateY(${progress * 110}px)`;
-  });
-</script>
+
+    /* =========================================================
+       INITIALIZE
+       ========================================================= */
+
+    document.getElementById("year").textContent =
+      new Date().getFullYear();
+
+    renderMenu();
+    renderCart();
+    updateAtmosphere();
+  </script>
 
 </body>
 </html>
-```
