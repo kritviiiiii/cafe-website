@@ -1,0 +1,1427 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caramel & Daydreams</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ivory: #f7f2e9;
+      --paper: #fffaf2;
+      --chai: #e8d8c1;
+      --caramel: #b66b3d;
+      --terracotta: #a8573b;
+      --saffron: #d99b4e;
+      --espresso: #2d1c17;
+      --brown: #5b382b;
+      --muted: #806d63;
+      --line: rgba(45,28,23,.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "DM Sans", sans-serif;
+      color: var(--espresso);
+      background: var(--ivory);
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* LOADER */
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #f5eee4;
+      display: grid;
+      place-items: center;
+      transition: opacity .9s ease, visibility .9s ease;
+    }
+
+    #loader.hide {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loader-inner {
+      text-align: center;
+    }
+
+    .cup {
+      position: relative;
+      width: 92px;
+      height: 58px;
+      border: 2px solid var(--espresso);
+      border-top: none;
+      border-radius: 0 0 42px 42px;
+      margin: 40px auto 25px;
+      overflow: hidden;
+    }
+
+    .cup::after {
+      content: "";
+      position: absolute;
+      width: 29px;
+      height: 29px;
+      right: -23px;
+      top: 8px;
+      border: 2px solid var(--espresso);
+      border-left: 0;
+      border-radius: 0 50% 50% 0;
+    }
+
+    .coffee-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 0;
+      background: #6c3f2a;
+      animation: fillCoffee 2.4s ease forwards;
+    }
+
+    .pour {
+      position: absolute;
+      width: 5px;
+      height: 90px;
+      background: #6c3f2a;
+      left: 50%;
+      top: -72px;
+      border-radius: 5px;
+      animation: pour 2.4s ease forwards;
+    }
+
+    .steam {
+      position: absolute;
+      top: -38px;
+      width: 2px;
+      height: 32px;
+      background: rgba(91,56,43,.45);
+      border-radius: 100%;
+      opacity: 0;
+      animation: steam 1.8s 1.7s infinite ease-in-out;
+    }
+
+    .steam.s1 { left: 32%; }
+    .steam.s2 { left: 50%; animation-delay: 2s; }
+    .steam.s3 { left: 67%; animation-delay: 2.2s; }
+
+    @keyframes fillCoffee {
+      0%, 25% { height: 0; }
+      100% { height: 42px; }
+    }
+
+    @keyframes pour {
+      0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+      15% { opacity: 1; transform: scaleY(1); }
+      80% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes steam {
+      0% { opacity: 0; transform: translateY(8px) scaleX(1); }
+      50% { opacity: .6; transform: translateY(-7px) scaleX(2); }
+      100% { opacity: 0; transform: translateY(-20px) scaleX(.7); }
+    }
+
+    .loader-title {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(30px, 5vw, 46px);
+      font-style: italic;
+      font-weight: 500;
+      opacity: 0;
+      animation: appear 1s 1.6s forwards;
+    }
+
+    .loader-note {
+      margin-top: 8px;
+      color: var(--muted);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      font-size: 10px;
+      opacity: 0;
+      animation: appear 1s 2s forwards;
+    }
+
+    @keyframes appear {
+      to { opacity: 1; }
+    }
+
+    /* NAV */
+
+    nav {
+      position: fixed;
+      z-index: 1000;
+      top: 0;
+      width: 100%;
+      padding: 17px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(247,242,233,.84);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(45,28,23,.08);
+    }
+
+    .logo {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .nav-links a {
+      position: relative;
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      height: 1px;
+      width: 0;
+      background: var(--espresso);
+      left: 0;
+      bottom: -5px;
+      transition: .3s;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .cart-btn {
+      border: 1px solid var(--espresso);
+      border-radius: 100px;
+      background: transparent;
+      padding: 9px 15px;
+    }
+
+    /* HERO */
+
+    .hero {
+      min-height: 100vh;
+      padding: 130px 7% 70px;
+      display: grid;
+      grid-template-columns: 1.05fr .95fr;
+      align-items: center;
+      gap: 7vw;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sun {
+      position: absolute;
+      width: 390px;
+      height: 390px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(226,165,87,.55), rgba(226,165,87,.09) 62%, transparent 70%);
+      right: -70px;
+      top: 60px;
+      animation: sunrise 2.3s 3s both cubic-bezier(.2,.8,.2,1);
+    }
+
+    @keyframes sunrise {
+      from { transform: translateY(260px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: .25em;
+      font-size: 10px;
+      color: var(--terracotta);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: "Playfair Display", serif;
+      font-weight: 500;
+      font-size: clamp(58px, 8vw, 112px);
+      line-height: .88;
+      letter-spacing: -.045em;
+    }
+
+    h1 em {
+      display: block;
+      font-weight: 400;
+    }
+
+    .tagline {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(20px, 2vw, 29px);
+      font-style: italic;
+      margin: 27px 0 16px;
+    }
+
+    .hero-copy {
+      max-width: 510px;
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 31px;
+      flex-wrap: wrap;
+    }
+
+    .primary, .secondary {
+      padding: 13px 22px;
+      border-radius: 100px;
+      transition: transform .25s, background .25s;
+    }
+
+    .primary {
+      color: white;
+      background: var(--espresso);
+      border: 1px solid var(--espresso);
+    }
+
+    .secondary {
+      background: transparent;
+      color: var(--espresso);
+      border: 1px solid var(--espresso);
+    }
+
+    .primary:hover, .secondary:hover {
+      transform: translateY(-3px);
+    }
+
+    .secondary:hover {
+      background: var(--chai);
+    }
+
+    .hero-art {
+      position: relative;
+      height: 610px;
+      border-radius: 220px 220px 18px 18px;
+      overflow: hidden;
+      background:
+        linear-gradient(to bottom, #e6c9a5 0%, #b9794c 48%, #4b2b21 100%);
+      box-shadow: 0 35px 80px rgba(71,40,27,.18);
+    }
+
+    .window-sun {
+      width: 170px;
+      height: 170px;
+      background: #f5c980;
+      border-radius: 50%;
+      position: absolute;
+      left: 50%;
+      top: 85px;
+      transform: translateX(-50%);
+      box-shadow: 0 0 60px rgba(255,208,127,.5);
+    }
+
+    .table {
+      position: absolute;
+      width: 120%;
+      height: 145px;
+      left: -10%;
+      bottom: 0;
+      background: #6b4432;
+      transform: perspective(500px) rotateX(58deg);
+      transform-origin: bottom;
+    }
+
+    .hero-mug {
+      position: absolute;
+      width: 145px;
+      height: 120px;
+      left: 50%;
+      bottom: 105px;
+      transform: translateX(-50%);
+      border-radius: 10px 10px 55px 55px;
+      background: #efe3d2;
+      box-shadow: inset 0 -10px 20px rgba(75,43,33,.12);
+    }
+
+    .hero-mug::after {
+      content: "";
+      position: absolute;
+      width: 48px;
+      height: 50px;
+      border: 12px solid #efe3d2;
+      border-left: 0;
+      right: -45px;
+      top: 25px;
+      border-radius: 0 50% 50% 0;
+    }
+
+    .latte {
+      position: absolute;
+      width: 121px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #efe2cc 12%, #ba784b 14%, #e9d2b2 23%, #a96640 25%, #8c5137 65%);
+      left: 12px;
+      top: -7px;
+    }
+
+    .hero-steam {
+      position: absolute;
+      left: 50%;
+      bottom: 230px;
+      width: 80px;
+      height: 150px;
+      transform: translateX(-50%);
+      opacity: .5;
+    }
+
+    .hero-steam span {
+      display: block;
+      position: absolute;
+      width: 35px;
+      height: 110px;
+      border-left: 2px solid rgba(255,255,255,.7);
+      border-radius: 50%;
+      animation: drift 4s infinite ease-in-out;
+    }
+
+    .hero-steam span:nth-child(2) {
+      left: 32px;
+      animation-delay: 1s;
+    }
+
+    @keyframes drift {
+      0% { transform: translateY(30px) rotate(4deg); opacity: 0; }
+      50% { opacity: .7; }
+      100% { transform: translateY(-35px) rotate(-10deg); opacity: 0; }
+    }
+
+    .hindi-note {
+      position: absolute;
+      right: 30px;
+      bottom: 30px;
+      color: rgba(255,255,255,.8);
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      font-size: 18px;
+    }
+
+    /* GENERAL */
+
+    section {
+      padding: 105px 7%;
+    }
+
+    .section-head {
+      max-width: 650px;
+      margin-bottom: 55px;
+    }
+
+    .section-head h2 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(40px, 5vw, 69px);
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .section-head h2 em {
+      font-weight: 400;
+    }
+
+    .section-head p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin-top: 18px;
+    }
+
+    /* MENU */
+
+    #menu {
+      background: var(--paper);
+    }
+
+    .menu-tabs {
+      display: flex;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: transparent;
+      padding: 9px 16px;
+      border-radius: 100px;
+      color: var(--espresso);
+    }
+
+    .tab.active {
+      background: var(--espresso);
+      color: white;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0 45px;
+    }
+
+    .menu-item {
+      display: grid;
+      grid-template-columns: 76px 1fr auto;
+      align-items: center;
+      gap: 18px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+      transition: transform .3s;
+    }
+
+    .menu-item:hover {
+      transform: translateX(5px);
+    }
+
+    .food-art {
+      height: 76px;
+      width: 76px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 31px;
+      background: var(--chai);
+    }
+
+    .menu-item h3 {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .menu-item p {
+      font-family: "Playfair Display", serif;
+      font-style: italic;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .price {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .add {
+      display: block;
+      margin-top: 8px;
+      border: none;
+      background: none;
+      color: var(--terracotta);
+      font-size: 12px;
+    }
+
+    /* CHARM BAR */
+
+    #charms {
+      background: #eee2d1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .arch {
+      position: absolute;
+      width: 440px;
+      height: 620px;
+      border: 1px solid rgba(91,56,43,.16);
+      border-radius: 220px 220px 0 0;
+      right: -80px;
+      bottom: -160px;
+    }
+
+    .charm-layout {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      align-items: center;
+      gap: 70px;
+    }
+
+    .charm-cup-wrap {
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .charm-cup {
+      width: 210px;
+      height: 160px;
+      border-radius: 15px 15px 75px 75px;
+      background: #faf4e9;
+      position: relative;
+      box-shadow: 0 30px 50px rgba(67,39,28,.13);
+    }
+
+    .charm-cup::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 35px;
+      border-radius: 50%;
+      background: #85513b;
+      top: -10px;
+      left: 15px;
+    }
+
+    .attached-charm {
+      position: absolute;
+      right: -26px;
+      top: 48px;
+      font-size: 38px;
+      transform-origin: top center;
+      animation: swing 2s ease-in-out infinite;
+    }
+
+    @keyframes swing {
+      0%,100% { transform: rotate(-9deg); }
+      50% { transform: rotate(9deg); }
+    }
+
+    .charm-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .charm {
+      padding: 17px 10px;
+      border: 1px solid rgba(45,28,23,.15);
+      border-radius: 12px;
+      background: rgba(255,255,255,.28);
+      text-align: center;
+      transition: .25s;
+    }
+
+    .charm:hover, .charm.selected {
+      transform: translateY(-4px);
+      background: var(--paper);
+      border-color: var(--espresso);
+    }
+
+    .charm span {
+      display: block;
+      font-size: 23px;
+      margin-bottom: 6px;
+    }
+
+    /* SUNSET */
+
+    .sunset {
+      min-height: 650px;
+      background: linear-gradient(#d88d58 0%, #9c5843 45%, #39231f 100%);
+      color: white;
+      position: relative;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .setting-sun {
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: #f5c27b;
+      bottom: 70px;
+      box-shadow: 0 0 90px rgba(255,196,119,.25);
+      transition: transform .3s;
+    }
+
+    .sunset-content {
+      z-index: 2;
+      max-width: 600px;
+    }
+
+    .sunset h2 {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(50px, 7vw, 90px);
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    .sunset p {
+      margin-top: 14px;
+      color: rgba(255,255,255,.75);
+    }
+
+    /* MUSIC */
+
+    #music {
+      background: #2d1c17;
+      color: #f7f2e9;
+    }
+
+    .music-box {
+      border-top: 1px solid rgba(255,255,255,.15);
+      border-bottom: 1px solid rgba(255,255,255,.15);
+      padding: 50px 0;
+      display: grid;
+      grid-template-columns: 190px 1fr auto;
+      align-items: center;
+      gap: 45px;
+    }
+
+    .record {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, #c78a52 0 8%, #201511 9% 17%, #4a3027 18% 20%, #201511 21% 29%, #4a3027 30% 32%, #201511 33%);
+      animation: spin 9s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .record.playing {
+      animation-play-state: running;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .track-label {
+      font-size: 10px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: #c9aa91;
+    }
+
+    .track-name {
+      font-family: "Playfair Display", serif;
+      font-size: 36px;
+      font-style: italic;
+      margin: 8px 0;
+    }
+
+    .artist {
+      color: #bda99e;
+    }
+
+    .play-btn {
+      height: 60px;
+      width: 60px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.4);
+      background: transparent;
+      color: white;
+      font-size: 20px;
+    }
+
+    /* ABOUT */
+
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9vw;
+      align-items: center;
+    }
+
+    .about-quote {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(35px, 4vw, 60px);
+      line-height: 1.1;
+    }
+
+    .about-copy {
+      color: var(--muted);
+      line-height: 1.9;
+    }
+
+    /* FOOTER */
+
+    footer {
+      background: #1f1512;
+      color: #e8ddd4;
+      padding: 70px 7% 30px;
+    }
+
+    .footer-title {
+      font-family: "Playfair Display", serif;
+      font-size: clamp(42px, 6vw, 80px);
+      font-style: italic;
+      font-weight: 400;
+      border-bottom: 1px solid rgba(255,255,255,.15);
+      padding-bottom: 45px;
+    }
+
+    .footer-grid {
+      padding-top: 35px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      font-size: 13px;
+      color: #b9a9a0;
+    }
+
+    .footer-grid strong {
+      color: white;
+      display: block;
+      margin-bottom: 9px;
+    }
+
+    /* CART */
+
+    .cart-drawer {
+      position: fixed;
+      z-index: 2000;
+      width: min(420px, 100%);
+      height: 100vh;
+      top: 0;
+      right: -430px;
+      background: var(--paper);
+      padding: 30px;
+      box-shadow: -20px 0 60px rgba(0,0,0,.15);
+      transition: right .45s cubic-bezier(.2,.8,.2,1);
+      overflow-y: auto;
+    }
+
+    .cart-drawer.open {
+      right: 0;
+    }
+
+    .cart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 35px;
+    }
+
+    .cart-top h2 {
+      font-family: "Playfair Display", serif;
+      font-size: 32px;
+    }
+
+    .close {
+      border: none;
+      background: none;
+      font-size: 25px;
+    }
+
+    .cart-line {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .cart-total {
+      margin-top: 25px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* REVEALS */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    @media(max-width: 850px) {
+      .nav-links a {
+        display: none;
+      }
+
+      .hero,
+      .charm-layout,
+      .about {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 120px;
+      }
+
+      .hero-art {
+        height: 500px;
+      }
+
+      .menu-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .music-box {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .charm-options {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media(max-width: 520px) {
+      section {
+        padding: 80px 6%;
+      }
+
+      .hero {
+        padding-left: 6%;
+        padding-right: 6%;
+      }
+
+      .hero-art {
+        height: 420px;
+        border-radius: 160px 160px 15px 15px;
+      }
+
+      .menu-item {
+        grid-template-columns: 58px 1fr auto;
+        gap: 12px;
+      }
+
+      .food-art {
+        width: 58px;
+        height: 58px;
+      }
+
+      .menu-item p {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="loader">
+  <div class="loader-inner">
+    <div style="position:relative; width:92px; margin:auto;">
+      <div class="pour"></div>
+      <div class="cup">
+        <div class="coffee-fill"></div>
+        <span class="steam s1"></span>
+        <span class="steam s2"></span>
+        <span class="steam s3"></span>
+      </div>
+    </div>
+
+    <div class="loader-title">Caramel & Daydreams</div>
+    <div class="loader-note">brewing something lovely</div>
+  </div>
+</div>
+
+<nav>
+  <a class="logo" href="#">Caramel & Daydreams</a>
+
+  <div class="nav-links">
+    <a href="#menu">Menu</a>
+    <a href="#charms">Charm Bar</a>
+    <a href="#music">After Hours</a>
+    <a href="#about">Our Story</a>
+    <button class="cart-btn" onclick="toggleCart()">Bag · <span id="cartCount">0</span></button>
+  </div>
+</nav>
+
+<main>
+
+  <section class="hero" id="home">
+    <div class="sun"></div>
+
+    <div class="reveal">
+      <div class="eyebrow">Coffee · Conversations · Daydreams</div>
+
+      <h1>
+        Caramel
+        <em>& Daydreams</em>
+      </h1>
+
+      <div class="tagline">coffee, conversations & thoda sa sukoon.</div>
+
+      <p class="hero-copy">
+        A little café made for slow mornings, long conversations and
+        cups you remember. Familiar Indian warmth meets the quiet charm
+        of a neighbourhood European café.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#menu" class="primary">Explore the menu ↓</a>
+        <a href="#charms" class="secondary">Find your charm</a>
+      </div>
+    </div>
+
+    <div class="hero-art reveal">
+      <div class="window-sun"></div>
+
+      <div class="hero-steam">
+        <span></span>
+        <span></span>
+      </div>
+
+      <div class="hero-mug">
+        <div class="latte"></div>
+      </div>
+
+      <div class="table"></div>
+      <div class="hindi-note">थोड़ा सा सुकून ♡</div>
+    </div>
+  </section>
+
+
+  <section id="menu">
+    <div class="section-head reveal">
+      <div class="eyebrow">From our kitchen</div>
+      <h2>A menu made for <em>lingering.</em></h2>
+      <p>
+        Familiar favourites, a little nostalgia and a few unexpected
+        combinations from our kitchen.
+      </p>
+    </div>
+
+    <div class="menu-tabs reveal">
+      <button class="tab active" onclick="filterMenu('all',this)">Everything</button>
+      <button class="tab" onclick="filterMenu('coffee',this)">Coffee & Cold Brews</button>
+      <button class="tab" onclick="filterMenu('cake',this)">Cakes</button>
+      <button class="tab" onclick="filterMenu('oven',this)">From the Oven</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+
+  <section id="charms">
+    <div class="arch"></div>
+
+    <div class="charm-layout">
+
+      <div class="charm-cup-wrap reveal">
+        <div class="charm-cup">
+          <div class="attached-charm" id="attachedCharm">⭐</div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="eyebrow">The Charm Bar</div>
+
+        <div class="section-head" style="margin-bottom:25px">
+          <h2>Make the cup <em>yours.</em></h2>
+          <p>
+            Every coffee can carry a tiny charm. Pick the one that
+            feels most like your mood today.
+          </p>
+        </div>
+
+        <div class="charm-options">
+          <button class="charm selected" onclick="chooseCharm('⭐','Golden Star',this)">
+            <span>⭐</span>Golden Star
+          </button>
+
+          <button class="charm" onclick="chooseCharm('🌙','Sleepy Moon',this)">
+            <span>🌙</span>Sleepy Moon
+          </button>
+
+          <button class="charm" onclick="chooseCharm('♡','Little Heart',this)">
+            <span>♡</span>Little Heart
+          </button>
+
+          <button class="charm" onclick="chooseCharm('🥐','Tiny Croissant',this)">
+            <span>🥐</span>Tiny Croissant
+          </button>
+
+          <button class="charm" onclick="chooseCharm('❄','Snowflake',this)">
+            <span>❄</span>Snowflake
+          </button>
+
+          <button class="charm" onclick="chooseCharm('☕','Coffee Cup',this)">
+            <span>☕</span>Coffee Cup
+          </button>
+        </div>
+
+        <p style="margin-top:20px;color:var(--muted)">
+          Your charm: <strong id="charmName">Golden Star</strong>
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+
+  <section class="sunset">
+    <div class="setting-sun" id="settingSun"></div>
+
+    <div class="sunset-content reveal">
+      <div class="eyebrow" style="color:#f4d1ac">5:47 PM · the café slows down</div>
+      <h2>Stay for sunset.</h2>
+      <p>
+        One more coffee. One more song. No need to rush home just yet.
+      </p>
+    </div>
+  </section>
+
+
+  <section id="music">
+    <div class="section-head reveal">
+      <div class="eyebrow" style="color:#c9aa91">After Hours</div>
+      <h2>Something soft is <em>playing.</em></h2>
+      <p style="color:#bda99e">
+        A tiny soundtrack for reading, talking, working or simply doing nothing.
+      </p>
+    </div>
+
+    <div class="music-box reveal">
+      <div class="record" id="record"></div>
+
+      <div>
+        <div class="track-label">Now playing</div>
+        <div class="track-name" id="trackName">Slow Sunday</div>
+        <div class="artist" id="artist">Caramel House Sessions</div>
+      </div>
+
+      <button class="play-btn" onclick="toggleMusic()" id="playButton">▶</button>
+    </div>
+  </section>
+
+
+  <section id="about">
+    <div class="about">
+      <div class="about-quote reveal">
+        “Somewhere between a coffee shop and the feeling of finally
+        having nowhere else to be.”
+      </div>
+
+      <div class="about-copy reveal">
+        <div class="eyebrow">Our little story</div>
+
+        <p>
+          Caramel & Daydreams began with a simple idea: cafés don't
+          have to be loud to be memorable.
+        </p>
+
+        <br>
+
+        <p>
+          We borrowed the warmth of Indian homes, the slowness of
+          European cafés, a little music, a lot of caramel and created
+          a place for people who occasionally need the world to move
+          a little slower.
+        </p>
+
+        <br>
+
+        <p><em>Come for coffee. Stay because you forgot to check the time.</em></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<footer>
+  <div class="footer-title">
+    meet you over coffee?
+  </div>
+
+  <div class="footer-grid">
+    <div>
+      <strong>Caramel & Daydreams</strong>
+      Coffee · conversations · thoda sa sukoon.
+    </div>
+
+    <div>
+      <strong>Opening hours</strong>
+      Mon–Fri · 8:00 AM – 10:00 PM<br>
+      Sat–Sun · 9:00 AM – 11:00 PM
+    </div>
+
+    <div>
+      <strong>Find us</strong>
+      Your café address here<br>
+      Instagram · Pinterest · Spotify
+    </div>
+  </div>
+</footer>
+
+
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-top">
+    <h2>Your table</h2>
+    <button class="close" onclick="toggleCart()">×</button>
+  </div>
+
+  <div id="cartItems">
+    <p style="color:var(--muted)">Your order is still daydreaming.</p>
+  </div>
+
+  <div class="cart-total">
+    <span>Total</span>
+    <span id="cartTotal">₹0</span>
+  </div>
+</div>
+
+
+<script>
+  const menu = [
+    {
+      name: "Classic Cold Coffee",
+      category: "coffee",
+      price: 180,
+      icon: "🥤",
+      desc: "When you don't know what to order, don't overthink — just order something simple."
+    },
+    {
+      name: "Caramel Daydream Latte",
+      category: "coffee",
+      price: 220,
+      icon: "☕",
+      desc: "Espresso, steamed milk and slow caramel."
+    },
+    {
+      name: "Gur Caramel Latte",
+      category: "coffee",
+      price: 230,
+      icon: "☕",
+      desc: "Jaggery caramel meets a soft double espresso."
+    },
+    {
+      name: "Rose Pistachio Cold Brew",
+      category: "coffee",
+      price: 240,
+      icon: "🥤",
+      desc: "Cold brew with rose cream and crushed pistachio."
+    },
+    {
+      name: "Hazelnut Cappuccino",
+      category: "coffee",
+      price: 190,
+      icon: "☕",
+      desc: "Nutty, warm and quietly comforting."
+    },
+    {
+      name: "Chocolate Truffle Cake",
+      category: "cake",
+      price: 450,
+      icon: "🍰",
+      desc: "Dark chocolate, soft ganache and zero restraint."
+    },
+    {
+      name: "Blueberry Cheesecake",
+      category: "cake",
+      price: 600,
+      icon: "🍰",
+      desc: "Creamy cheesecake with a tart blueberry finish."
+    },
+    {
+      name: "Filter Coffee Tiramisu",
+      category: "cake",
+      price: 390,
+      icon: "🍰",
+      desc: "Italian tiramisu with a South Indian coffee soul."
+    },
+    {
+      name: "Cardamom Cinnamon Roll",
+      category: "oven",
+      price: 170,
+      icon: "🥮",
+      desc: "Warm cinnamon, green cardamom and brown sugar."
+    },
+    {
+      name: "Butter Croissant",
+      category: "oven",
+      price: 120,
+      icon: "🥐",
+      desc: "Flaky, buttery and best eaten while still warm."
+    }
+  ];
+
+  let selectedCharm = "Golden Star";
+  let cart = [];
+  let musicPlaying = false;
+
+  window.addEventListener("load", () => {
+    renderMenu(menu);
+
+    setTimeout(() => {
+      document.getElementById("loader").classList.add("hide");
+    }, 3200);
+  });
+
+  function renderMenu(items) {
+    const grid = document.getElementById("menuGrid");
+
+    grid.innerHTML = items.map(item => `
+      <article class="menu-item reveal">
+        <div class="food-art">${item.icon}</div>
+
+        <div>
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+          <button
+            class="add"
+            onclick='addToCart(${JSON.stringify(item)})'>
+            + add to order
+          </button>
+        </div>
+
+        <div class="price">₹${item.price}</div>
+      </article>
+    `).join("");
+
+    observeReveals();
+  }
+
+  function filterMenu(category, button) {
+    document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+    button.classList.add("active");
+
+    const filtered = category === "all"
+      ? menu
+      : menu.filter(item => item.category === category);
+
+    renderMenu(filtered);
+  }
+
+  function chooseCharm(symbol, name, button) {
+    selectedCharm = name;
+
+    document.getElementById("attachedCharm").textContent = symbol;
+    document.getElementById("charmName").textContent = name;
+
+    document.querySelectorAll(".charm").forEach(c => c.classList.remove("selected"));
+    button.classList.add("selected");
+  }
+
+  function addToCart(item) {
+    cart.push({
+      ...item,
+      charm: selectedCharm
+    });
+
+    updateCart();
+  }
+
+  function updateCart() {
+    document.getElementById("cartCount").textContent = cart.length;
+
+    const container = document.getElementById("cartItems");
+
+    if (!cart.length) {
+      container.innerHTML =
+        '<p style="color:var(--muted)">Your order is still daydreaming.</p>';
+    } else {
+      container.innerHTML = cart.map((item, index) => `
+        <div class="cart-line">
+          <div>
+            <strong>${item.name}</strong>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px">
+              charm · ${item.charm}
+            </div>
+            <button
+              onclick="removeItem(${index})"
+              style="border:0;background:none;color:var(--terracotta);font-size:11px;margin-top:7px">
+              remove
+            </button>
+          </div>
+
+          <div>₹${item.price}</div>
+        </div>
+      `).join("");
+    }
+
+    const total = cart.reduce((sum, item) => sum + item.price, 0);
+    document.getElementById("cartTotal").textContent = `₹${total}`;
+  }
+
+  function removeItem(index) {
+    cart.splice(index, 1);
+    updateCart();
+  }
+
+  function toggleCart() {
+    document.getElementById("cartDrawer").classList.toggle("open");
+  }
+
+  function toggleMusic() {
+    musicPlaying = !musicPlaying;
+
+    const record = document.getElementById("record");
+    const button = document.getElementById("playButton");
+
+    record.classList.toggle("playing", musicPlaying);
+    button.textContent = musicPlaying ? "❚❚" : "▶";
+  }
+
+  function observeReveals() {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+  }
+
+  observeReveals();
+
+  window.addEventListener("scroll", () => {
+    const sunset = document.querySelector(".sunset");
+    const sun = document.getElementById("settingSun");
+
+    const rect = sunset.getBoundingClientRect();
+    const progress = Math.max(
+      0,
+      Math.min(1, (window.innerHeight - rect.top) / (window.innerHeight + rect.height))
+    );
+
+    sun.style.transform = `translateY(${progress * 110}px)`;
+  });
+</script>
+
+</body>
+</html>
+```
